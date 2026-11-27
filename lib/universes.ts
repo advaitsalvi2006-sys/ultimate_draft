@@ -1,0 +1,111 @@
+export type UniverseId =
+  | "marvel"
+  | "dc"
+  | "anime"
+  | "cartoons"
+  | "movies"
+  | "games";
+
+export type Universe = {
+  id: UniverseId;
+  name: string;
+  short: string;
+  tagline: string;
+  description: string;
+  accent: string;
+  accent2: string;
+  glyph: "shield" | "bolt" | "spark" | "bubbles" | "clapper" | "pad";
+  roles: string[];
+  roster: string;
+};
+
+export const UNIVERSES: Universe[] = [
+  {
+    id: "marvel",
+    name: "Marvel",
+    short: "MV",
+    tagline: "Heroes, villains and everything between",
+    description:
+      "Titans of the silver age and the modern era. Cosmic heavyweights, street-level tacticians and the heirs to the mantle.",
+    accent: "#e11d48",
+    accent2: "#f97316",
+    glyph: "shield",
+    roles: ["Captain", "Heavy", "Bruiser", "Speedster", "Tech", "Support"],
+    roster: "Roster in production",
+  },
+  {
+    id: "dc",
+    name: "DC",
+    short: "DC",
+    tagline: "Legacy icons and forensic-level heroes",
+    description:
+      "Speedsters, vigilantes and demi-gods. A roster where a single technique can flip an entire matchup.",
+    accent: "#2563eb",
+    accent2: "#38bdf8",
+    glyph: "bolt",
+    roles: ["Captain", "Justice", "Speedster", "Tank", "Support", "Mystic"],
+    roster: "Roster in production",
+  },
+  {
+    id: "anime",
+    name: "Anime",
+    short: "AN",
+    tagline: "Shonen, seinen and beyond",
+    description:
+      "Ninja, mages, devils and martial artists. Power ceilings are absurd here, so every draft is a balancing act.",
+    accent: "#8b5cf6",
+    accent2: "#d946ef",
+    glyph: "spark",
+    roles: ["Captain", "Jutsu", "Taijutsu", "Summon", "Support", "Tank"],
+    roster: "Roster in production",
+  },
+  {
+    id: "cartoons",
+    name: "Cartoons",
+    short: "CT",
+    tagline: "Toons that punch above their weight",
+    description:
+      "Saturday-morning chaos with cosmic consequences. Rubber, magic, gadgets and pure spite.",
+    accent: "#f59e0b",
+    accent2: "#facc15",
+    glyph: "bubbles",
+    roles: ["Captain", "Wildcard", "Gadget", "Tank", "Support", "Healer"],
+    roster: "Roster in production",
+  },
+  {
+    id: "movies",
+    name: "Movies",
+    short: "FL",
+    tagline: "Icons from the big screen",
+    description:
+      "Franchise pillars, cult favourites and the occasional villain who out-scores the entire roster.",
+    accent: "#ec4899",
+    accent2: "#a855f7",
+    glyph: "clapper",
+    roles: ["Captain", "Lead", "Antagonist", "Tank", "Support", "Healer"],
+    roster: "Roster in production",
+  },
+  {
+    id: "games",
+    name: "Games",
+    short: "GM",
+    tagline: "Player characters and final bosses",
+    description:
+      "From a solo indie run to the final encounter. Ability ceilings compete with anything on the board.",
+    accent: "#10b981",
+    accent2: "#22d3ee",
+    glyph: "pad",
+    roles: ["Captain", "Pro", "Tank", "Support", "Healer", "Boss"],
+    roster: "Roster in production",
+  },
+];
+
+export type UniverseLookup = Record<UniverseId, Universe>;
+
+export const UNIVERSE_MAP: UniverseLookup = UNIVERSES.reduce(
+  (acc, universe) => {
+    acc[universe.id] = universe;
+    return acc;
+  },
+  {} as UniverseLookup,
+);
