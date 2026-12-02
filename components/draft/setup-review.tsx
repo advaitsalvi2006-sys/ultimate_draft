@@ -1,0 +1,223 @@
+"use client";
+
+import { useState } from "react";
+
+import { useDraftSetup } from "@/components/draft/draft-setup-context";
+import { CheckGlyph } from "@/components/ui/glyphs";
+import { Pill } from "@/components/ui/primitives";
+import {
+  CHARACTER_CATEGORIES,
+  CPU_DIFFICULTIES,
+  serializeDraftConfig,
+} from "@/lib/draft-config";
+import { DRAFT_MODE_MAP } from "@/lib/draft-modes";
+import { UNIVERSE_MAP } from "@/lib/universes";
+
+export function SetupReview() {
+  const { setup, errors, validate } = useDraftSetup();
+  const [copied, setCopied] = useState(false);
+
+  const universe = UNIVERSE_MAP[setup.universe];
+  const mode = DRAFT_MODE_MAP[setup.mode];
+  const payload = serializeDraftConfig(setup);
+  const hasErrors = Object.keys(validate()).length > 0;
+
+  const rows = [
+    {
+      label: "Universe",
+      value: universe.name,
+      detail:
+        setup.universe === "multiverse"
+          ? "Every supported universe in the pool"
+          : `${universe.roles.length} roles available`,
+    },
+    {
+      label: "Mode",
+      value: mode.name,
+      detail:
+        setup.mode === "cpu"
+          ? `CPU on ${
+              CPU_DIFFICULTIES.find((item) => item.id === setup.cpuDifficulty)
+                ?.label
+            }`
+          : setup.mode === "local"
+            ? "Two players, one device"
+            : "Not playable yet",
+    },
+    {
+      label: "Player 1",
+      value: setup.player1Name.trim() || "Not set",
+      detail: "First seat",
+    },
+    {
+      label: "Player 2",
+      value:
+        setup.mode === "local"
+          ? setup.player2Name.trim() || "Not set"
+          : setup.mode === "cpu"
+            ? "CPU"
+            : "Not used",
+      detail:
+        setup.mode === "local"
+          ? "Second seat"
+          : setup.mode === "cpu"
+            ? "Machine seat"
+            : "No second seat in this mode",
+    },
+    {
+      label: "Team size",
+      value: `${setup.teamSize} characters`,
+      detail: "Roster slots per player",
+    },
+    {
+      label: "Passes",
+      value: `${setup.passes}`,
+      detail: "Rerolls allowed per player",
+    },
+    {
+      label: "Category",
+      value:
+        CHARACTER_CATEGORIES.find((item) => item.id === setup.category)?.label ??
+        "All",
+      detail: "Draw pool filter",
+    },
+    {
+      label: "Role",
+      value: setup.role === "any" ? "Any role" : setup.role,
+      detail: "Slot being drafted for",
+    },
+  ];
+
+  async function copyPayload() {
+    try {
+      await navigator.clipboard.writeText(payload);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="space-y-4">
+        <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-6 py-5">
+            <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-white">
+              Draft summary
+            </h3>
+            <Pill tone={hasErrors ? "amber" : "live"}>
+              {hasErrors ? "Needs attention" : "Ready"}
+            </Pill>
+          </div>
+
+          <dl className="divide-y divide-white/6">
+            {rows.map((row) => (
+              <div
+                key={row.label}
+                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+              >
+                <div>
+                  <dt className="font-display text-[0.62rem] font-bold uppercase tracking-[0.24em] text-white/35">
+                    {row.label}
+                  </dt>
+                  <dd className="mt-1 text-base font-semibold text-white/85">
+                    {row.value}
+                  </dd>
+                </div>
+                <span className="text-xs text-white/35">{row.detail}</span>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        {hasErrors && (
+          <div className="rounded-3xl border border-rose-400/25 bg-rose-500/[0.06] p-6">
+            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-rose-200/90 uppercase">
+              Fix before the draft
+            </p>
+            <ul className="mt-4 space-y-2.5">
+              {Object.entries(errors).map(([field, message]) => (
+                <li key={field} className="flex items-start gap-3">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
+                  <span className="text-sm text-white/70">{message}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-4">
+        <div className="rounded-3xl border border-white/10 bg-void-raised/70 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-sm font-extrabold uppercase tracking-[0.16em] text-white/80">
+              Arena payload
+            </h3>
+            <button
+              type="button"
+              onClick={copyPayload}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-cyan-300/40 hover:text-white"
+            >
+              {copied && <CheckGlyph className="h-3.5 w-3.5" />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+
+          <pre className="mt-4 max-h-80 overflow-auto rounded-2xl border border-white/8 bg-black/40 p-4 font-mono text-[0.68rem] leading-relaxed text-cyan-100/80">
+            {payload}
+          </pre>
+
+          <p className="mt-4 text-xs leading-relaxed text-white/40">
+            This is the exact object the Draft Arena will read. It is produced by
+            <span className="font-mono text-white/60"> buildDraftConfig(setup)</span>
+            in <span className="font-mono text-white/60">lib/draft-config.ts</span>.
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-dashed border-amber-300/25 bg-amber-300/[0.04] p-6">
+          <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-amber-200/80 uppercase">
+            Draft Arena
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-white/55">
+            The arena itself is Stage 3 work. When it ships it will read this
+            payload, build the character pool for the universe, and hand the
+            board to the chosen mode. Nothing here starts a draft yet, and the
+            button below stays locked until that screen exists.
+          </p>
+
+          <button
+            type="button"
+            disabled
+            className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full border border-dashed border-amber-300/35 bg-amber-300/[0.07] px-7 text-sm font-bold tracking-[0.1em] text-amber-200/90 uppercase opacity-80"
+          >
+            Enter the Draft Arena
+            <span className="text-[0.6rem] tracking-[0.18em] opacity-70">
+              Stage 3
+            </span>
+          </button>
+        </div>
+
+        <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-6">
+          <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-white/35 uppercase">
+            Handoff plan
+          </p>
+          <ol className="mt-4 space-y-3 text-sm text-white/50">
+            {[
+              "Stage 3 adds the arena route and reads this payload from the setup state.",
+              "The universe decides the character pool, the mode decides who picks next.",
+              "Rules carry over unchanged: team size, passes, category and role.",
+            ].map((line, index) => (
+              <li key={line} className="flex gap-3">
+                <span className="font-display text-xs font-extrabold tracking-[0.1em] text-cyan-300/80">
+                  0{index + 1}
+                </span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}

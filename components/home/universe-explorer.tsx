@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import {
+  ArrowGlyph,
   BoltGlyph,
   BubblesGlyph,
   ClapperGlyph,
@@ -22,6 +24,7 @@ const GLYPHS = {
   bubbles: BubblesGlyph,
   clapper: ClapperGlyph,
   pad: PadGlyph,
+  layers: LayersGlyph,
 } as const;
 
 export function UniverseExplorer() {
@@ -110,6 +113,13 @@ export function UniverseExplorer() {
             </div>
 
             <div className="relative mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href={`/draft?universe=${active.id}`}
+                className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-6 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
+              >
+                Set up a draft in {active.name}
+                <ArrowGlyph className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
               <span className="inline-flex min-h-12 items-center rounded-full border border-dashed border-amber-300/35 bg-amber-300/[0.07] px-6 text-sm font-bold tracking-[0.1em] text-amber-200/90 uppercase">
                 Drafting opens in Stage 3
               </span>

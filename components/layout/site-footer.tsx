@@ -1,7 +1,16 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 import { LogoMark } from "@/components/brand/logo";
 import { UNIVERSES } from "@/lib/universes";
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const sectionHref = (href: string) => (onHome ? href : `/${href}`);
+
   return (
     <footer className="relative border-t border-white/8 bg-void-raised/60">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
@@ -28,13 +37,21 @@ export function SiteFooter() {
               {UNIVERSES.map((universe) => (
                 <li key={universe.id}>
                   <a
-                    href="#universes"
+                    href={sectionHref("#universes")}
                     className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                   >
                     {universe.name}
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/draft?universe=multiverse"
+                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                >
+                  Multiverse
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -45,7 +62,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5">
               <li>
                 <a
-                  href="#how-it-works"
+                  href={sectionHref("#how-it-works")}
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >
                   How it works
@@ -53,7 +70,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="#modes"
+                  href={sectionHref("#modes")}
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >
                   Game modes
@@ -61,15 +78,23 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="#roadmap"
+                  href={sectionHref("#roadmap")}
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >
                   Roadmap
                 </a>
               </li>
               <li>
+                <Link
+                  href="/draft"
+                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                >
+                  Draft setup
+                </Link>
+              </li>
+              <li>
                 <a
-                  href="#top"
+                  href={sectionHref("#top")}
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >
                   Back to top
@@ -80,7 +105,9 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-white/8 pt-6 text-xs text-white/30 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Ultimate Draft. Original fan project.</p>
+          <p suppressHydrationWarning>
+            © {new Date().getFullYear()} Ultimate Draft. Original fan project.
+          </p>
           <p>
             Not affiliated with any studio or rights holder. Character names and
             marks belong to their respective owners.

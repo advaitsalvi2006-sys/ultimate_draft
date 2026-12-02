@@ -4,7 +4,8 @@ export type UniverseId =
   | "anime"
   | "cartoons"
   | "movies"
-  | "games";
+  | "games"
+  | "multiverse";
 
 export type Universe = {
   id: UniverseId;
@@ -14,7 +15,14 @@ export type Universe = {
   description: string;
   accent: string;
   accent2: string;
-  glyph: "shield" | "bolt" | "spark" | "bubbles" | "clapper" | "pad";
+  glyph:
+    | "shield"
+    | "bolt"
+    | "spark"
+    | "bubbles"
+    | "clapper"
+    | "pad"
+    | "layers";
   roles: string[];
   roster: string;
 };
@@ -102,7 +110,27 @@ export const UNIVERSES: Universe[] = [
 
 export type UniverseLookup = Record<UniverseId, Universe>;
 
-export const UNIVERSE_MAP: UniverseLookup = UNIVERSES.reduce(
+export const MULTIVERSE_ROLES = Array.from(
+  new Set(UNIVERSES.flatMap((universe) => universe.roles)),
+);
+
+export const MULTIVERSE: Universe = {
+  id: "multiverse",
+  name: "Multiverse",
+  short: "MVX",
+  tagline: "Every universe, one roster",
+  description:
+    "No borders, no favourites. Draw from all six supported universes at once and assemble the most unreasonable team the draft board has ever seen. Ratings stay normalised per universe, so nobody wins by default.",
+  accent: "#06b6d4",
+  accent2: "#a78bfa",
+  glyph: "layers",
+  roles: MULTIVERSE_ROLES,
+  roster: "Cross-universe roster in production",
+};
+
+export const SELECTABLE_UNIVERSES: Universe[] = [...UNIVERSES, MULTIVERSE];
+
+export const UNIVERSE_MAP: UniverseLookup = SELECTABLE_UNIVERSES.reduce(
   (acc, universe) => {
     acc[universe.id] = universe;
     return acc;
