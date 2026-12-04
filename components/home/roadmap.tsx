@@ -4,7 +4,7 @@ import { Eyebrow } from "@/components/ui/primitives";
 const STAGES = [
   { stage: "Stage 1", title: "Foundation", status: "Complete", done: true },
   { stage: "Stage 2", title: "Homepage & design system", status: "Complete", done: true },
-  { stage: "Stage 3", title: "Drafting engine & CPU", status: "Next up", done: false },
+  { stage: "Stage 3", title: "Character database & draft engine", status: "In build", done: false },
   { stage: "Stage 4", title: "Online multiplayer & accounts", status: "Planned", done: false },
   { stage: "Stage 5", title: "Tournaments, auctions & rankings", status: "Planned", done: false },
 ];

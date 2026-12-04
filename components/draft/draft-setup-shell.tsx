@@ -188,9 +188,14 @@ export function DraftSetupShell() {
               <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
           ) : (
-            <span className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-dashed border-amber-300/35 bg-amber-300/[0.07] px-8 text-sm font-bold tracking-[0.08em] text-amber-200/90 uppercase">
-              Draft Arena arrives in Stage 3
-            </span>
+            <Link
+              href="/arena"
+              className="group relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-8 text-sm font-bold tracking-[0.08em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
+            >
+              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              <span className="relative z-10">Enter the Draft Arena</span>
+              <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           )}
         </div>
       </div>

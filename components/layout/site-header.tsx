@@ -81,6 +81,25 @@ export function SiteHeader() {
               />
             </Link>
           </li>
+          <li>
+            <Link
+              href="/arena"
+              className={`group relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+                pathname === "/arena"
+                  ? "text-white"
+                  : "text-white/65 hover:text-white"
+              }`}
+            >
+              Draft Arena
+              <span
+                className={`absolute inset-x-4 -bottom-0.5 h-px origin-left bg-linear-to-r from-violet-400 to-cyan-300 transition-transform duration-300 ${
+                  pathname === "/arena"
+                    ? "scale-x-100"
+                    : "scale-x-0 group-hover:scale-x-100"
+                }`}
+              />
+            </Link>
+          </li>
         </ul>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -140,6 +159,15 @@ export function SiteHeader() {
               className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               Draft Setup
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/arena"
+              onClick={() => setOpen(false)}
+              className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
+            >
+              Draft Arena
             </Link>
           </li>
           <li className="mt-3 flex flex-col gap-2 border-t border-white/8 pt-4">

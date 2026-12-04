@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 
+import Link from "next/link";
+
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
-import { CheckGlyph } from "@/components/ui/glyphs";
+import { ArrowGlyph, CheckGlyph } from "@/components/ui/glyphs";
 import { Pill } from "@/components/ui/primitives";
 import {
   CHARACTER_CATEGORIES,
@@ -175,39 +177,36 @@ export function SetupReview() {
           </p>
         </div>
 
-        <div className="rounded-3xl border border-dashed border-amber-300/25 bg-amber-300/[0.04] p-6">
-          <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-amber-200/80 uppercase">
-            Draft Arena
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-white/55">
-            The arena itself is Stage 3 work. When it ships it will read this
-            payload, build the character pool for the universe, and hand the
-            board to the chosen mode. Nothing here starts a draft yet, and the
-            button below stays locked until that screen exists.
-          </p>
+          <div className="rounded-3xl border border-cyan-300/20 bg-cyan-300/[0.04] p-6">
+            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-cyan-200/80 uppercase">
+              Draft Arena
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-white/55">
+              The arena reads this payload, builds the character pool for the
+              universe and hands the board to the chosen mode. Everything you
+              locked above carries straight into the first pick.
+            </p>
 
-          <button
-            type="button"
-            disabled
-            className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full border border-dashed border-amber-300/35 bg-amber-300/[0.07] px-7 text-sm font-bold tracking-[0.1em] text-amber-200/90 uppercase opacity-80"
-          >
-            Enter the Draft Arena
-            <span className="text-[0.6rem] tracking-[0.18em] opacity-70">
-              Stage 3
-            </span>
-          </button>
-        </div>
+            <Link
+              href="/arena"
+              className="group mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-7 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
+            >
+              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+              <span className="relative z-10">Enter the Draft Arena</span>
+              <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
 
         <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-6">
           <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-white/35 uppercase">
             Handoff plan
           </p>
-          <ol className="mt-4 space-y-3 text-sm text-white/50">
-            {[
-              "Stage 3 adds the arena route and reads this payload from the setup state.",
-              "The universe decides the character pool, the mode decides who picks next.",
-              "Rules carry over unchanged: team size, passes, category and role.",
-            ].map((line, index) => (
+            <ol className="mt-4 space-y-3 text-sm text-white/50">
+              {[
+                "The arena opens this payload and builds the pool for the universe.",
+                "The mode decides who picks next. Rules carry over unchanged.",
+                "Team size, passes, category and role all control the draft itself.",
+              ].map((line, index) => (
               <li key={line} className="flex gap-3">
                 <span className="font-display text-xs font-extrabold tracking-[0.1em] text-cyan-300/80">
                   0{index + 1}

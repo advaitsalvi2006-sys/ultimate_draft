@@ -30,6 +30,7 @@
   --animate-aurora: aurora 20s ease-in-out infinite;
   --animate-draw: draw 0.85s cubic-bezier(0.2, 0.85, 0.25, 1) both;
   --animate-breathe: breathe 4s ease-in-out infinite;
+  --animate-card-reveal: card-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes float {
     0%,
@@ -110,6 +111,35 @@
     }
     50% {
       opacity: 1;
+    }
+  }
+
+  @keyframes card-reveal {
+    0% {
+      opacity: 0;
+      transform: perspective(1400px) rotateY(-72deg) scale(0.88);
+      filter: blur(6px);
+    }
+    55% {
+      opacity: 1;
+      transform: perspective(1400px) rotateY(14deg) scale(1.03);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1400px) rotateY(0deg) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes seal-burst {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.04);
     }
   }
 }
