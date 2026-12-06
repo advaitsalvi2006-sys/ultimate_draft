@@ -46,7 +46,7 @@ export function DraftSetupShell() {
   }
 
   return (
-    <div className="relative pb-24 pt-28 sm:pt-32">
+    <div className="relative overflow-hidden pb-24 pt-28 sm:pt-32">
       <div className="pointer-events-none absolute inset-0 -z-10 grid-lines [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
       <div className="pointer-events-none absolute inset-0 -z-10 starfield opacity-50" />
       <div
@@ -89,7 +89,7 @@ export function DraftSetupShell() {
         </div>
 
         <div className="mt-10 max-w-3xl">
-          <Eyebrow>Stage 2 · Draft setup</Eyebrow>
+          <Eyebrow>Draft setup</Eyebrow>
           <h1 className="mt-6 font-display text-[clamp(2.6rem,7vw,4.6rem)] font-extrabold uppercase leading-[0.9]">
             <span className="block text-white">Set the board</span>
             <span className="gradient-text block">before the first pick</span>

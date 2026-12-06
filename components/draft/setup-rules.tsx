@@ -66,8 +66,8 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
             <TextField
-              label="Player 1 name"
-              hint="Your side"
+              label={isCpu ? "Your name" : "Player 1 name"}
+              hint={isCpu ? "Player seat" : "Your side"}
               value={setup.player1Name}
               onChange={(value) => update({ player1Name: value })}
               onBlur={() =>
@@ -120,7 +120,7 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
                 accent={CPU_DIFFICULTIES.find(
                   (difficulty) => difficulty.id === setup.cpuDifficulty,
                 )?.accent}
-                gridClass="grid-cols-1 sm:grid-cols-2"
+                gridClass="grid-cols-1 sm:grid-cols-3"
               />
             </div>
           )}
@@ -264,8 +264,8 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
             {[
               isLocal ? null : "Player 2 name",
               isCpu ? null : "CPU difficulty",
-              "Character drafting itself",
-              "Battle simulation",
+              "Online accounts and live presence",
+              "Tournament brackets and auctions",
             ]
               .filter(Boolean)
               .map((line) => (

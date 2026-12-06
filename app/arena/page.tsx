@@ -7,7 +7,7 @@ import { DraftSetupProvider } from "@/components/draft/draft-setup-context";
 export const metadata: Metadata = {
   title: "Draft Arena — Ultimate Draft",
   description:
-    "Draw fighters, place them in roles and fill both rosters in a local 1v1 draft.",
+    "Draw fighters, place them in roles and fill both rosters in local or CPU drafts.",
 };
 
 export default function DraftArenaPage() {

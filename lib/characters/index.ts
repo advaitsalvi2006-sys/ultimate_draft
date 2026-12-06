@@ -6,11 +6,12 @@ import { DC_CHARACTERS } from "@/lib/characters/data/dc";
 import { GAMES_CHARACTERS } from "@/lib/characters/data/games";
 import { MARVEL_CHARACTERS } from "@/lib/characters/data/marvel";
 import { MOVIES_CHARACTERS } from "@/lib/characters/data/movies";
+import { createExpandedRoster } from "@/lib/characters/variants";
 import type { UniverseId } from "@/lib/universes";
 
 export * from "@/lib/characters/types";
 
-export const CHARACTERS_BY_UNIVERSE: Record<
+const CANONICAL_CHARACTERS_BY_UNIVERSE: Record<
   Exclude<UniverseId, "multiverse">,
   Character[]
 > = {
@@ -22,14 +23,20 @@ export const CHARACTERS_BY_UNIVERSE: Record<
   games: GAMES_CHARACTERS,
 };
 
-export const ALL_CHARACTERS: Character[] = [
-  ...MARVEL_CHARACTERS,
-  ...DC_CHARACTERS,
-  ...ANIME_CHARACTERS,
-  ...CARTOONS_CHARACTERS,
-  ...MOVIES_CHARACTERS,
-  ...GAMES_CHARACTERS,
-];
+export const CHARACTERS_BY_UNIVERSE = Object.entries(
+  CANONICAL_CHARACTERS_BY_UNIVERSE,
+).reduce(
+  (rosters, [universe, characters]) => {
+    rosters[universe as Exclude<UniverseId, "multiverse">] =
+      createExpandedRoster(characters);
+    return rosters;
+  },
+  {} as Record<Exclude<UniverseId, "multiverse">, Character[]>,
+);
+
+export const ALL_CHARACTERS: Character[] = Object.values(
+  CHARACTERS_BY_UNIVERSE,
+).flat();
 
 export const CHARACTER_MAP: Record<string, Character> = ALL_CHARACTERS.reduce(
   (acc, character) => {

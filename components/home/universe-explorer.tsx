@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   ArrowGlyph,
@@ -15,7 +15,12 @@ import {
   SparkGlyph,
 } from "@/components/ui/glyphs";
 import { Pill, SectionHeading } from "@/components/ui/primitives";
-import { UNIVERSES, type Universe, type UniverseId } from "@/lib/universes";
+import {
+  SELECTABLE_UNIVERSES,
+  UNIVERSES,
+  type Universe,
+  type UniverseId,
+} from "@/lib/universes";
 
 const GLYPHS = {
   shield: ShieldGlyph,
@@ -29,15 +34,9 @@ const GLYPHS = {
 
 export function UniverseExplorer() {
   const [activeId, setActiveId] = useState<UniverseId>("marvel");
-
-  const active = UNIVERSES.find((u) => u.id === activeId) ?? UNIVERSES[0];
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--ud-accent", active.accent);
-    root.style.setProperty("--ud-accent-2", active.accent2);
-    root.style.setProperty("--ud-accent-ink", "#ffffff");
-  }, [active]);
+  const active =
+    SELECTABLE_UNIVERSES.find((universe) => universe.id === activeId) ??
+    SELECTABLE_UNIVERSES[0];
 
   return (
     <section id="universes" className="relative py-24 sm:py-28">
@@ -48,16 +47,16 @@ export function UniverseExplorer() {
           eyebrow="Choose your world"
           title={
             <>
-              Six universes.
+              Seven ways to
               <br />
-              One <span className="gradient-text">draft board</span>.
+              build a <span className="gradient-text">legend</span>
             </>
           }
-          description="Every universe has its own rules, its own stat profile and its own roster. Pick the one you want to argue about — the whole site re-themes around it."
+          description="Choose a universe or open the Multiverse. Every pool has its own roles, visual identity and complete character roster."
         />
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {UNIVERSES.map((universe, index) => (
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {SELECTABLE_UNIVERSES.map((universe, index) => (
             <UniverseCard
               key={universe.id}
               universe={universe}
@@ -75,7 +74,10 @@ export function UniverseExplorer() {
               backgroundImage: `linear-gradient(140deg, ${active.accent}26 0%, rgba(255,255,255,0.02) 46%, ${active.accent2}1f 100%)`,
             }}
           >
-            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-[70px]" style={{ background: active.accent }} />
+            <div
+              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-[70px]"
+              style={{ background: active.accent }}
+            />
 
             <div className="relative flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -98,17 +100,31 @@ export function UniverseExplorer() {
 
             <div className="relative mt-8">
               <p className="font-display text-[0.68rem] font-bold tracking-[0.28em] text-white/35 uppercase">
-                Role slots
+                {active.id === "multiverse" ? "Universes included" : "Role slots"}
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
-                {active.roles.map((role) => (
-                  <li
-                    key={role}
-                    className="rounded-lg border border-white/10 bg-white/[0.045] px-3 py-1.5 text-xs font-semibold tracking-[0.06em] text-white/70"
-                  >
-                    {role}
-                  </li>
-                ))}
+                {active.id === "multiverse"
+                  ? UNIVERSES.map((universe) => (
+                      <li
+                        key={universe.id}
+                        className="rounded-lg border px-3 py-1.5 text-xs font-semibold tracking-[0.06em]"
+                        style={{
+                          borderColor: `${universe.accent}44`,
+                          background: `${universe.accent}14`,
+                          color: universe.accent2,
+                        }}
+                      >
+                        {universe.name}
+                      </li>
+                    ))
+                  : active.roles.map((role) => (
+                      <li
+                        key={role}
+                        className="rounded-lg border border-white/10 bg-white/[0.045] px-3 py-1.5 text-xs font-semibold tracking-[0.06em] text-white/70"
+                      >
+                        {role}
+                      </li>
+                    ))}
               </ul>
             </div>
 
@@ -120,9 +136,6 @@ export function UniverseExplorer() {
                 Set up a draft in {active.name}
                 <ArrowGlyph className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <span className="inline-flex min-h-12 items-center rounded-full border border-dashed border-amber-300/35 bg-amber-300/[0.07] px-6 text-sm font-bold tracking-[0.1em] text-amber-200/90 uppercase">
-                Drafting opens in Stage 3
-              </span>
               <span className="text-xs text-white/35">{active.roster}</span>
             </div>
           </div>
@@ -137,10 +150,10 @@ export function UniverseExplorer() {
 
             <ul className="mt-6 space-y-4">
               {[
-                "Characters rated on every role slot, 0 to 9999",
-                "A blind draw with limited passes to reroll",
-                "Role-by-role battle resolution with a full replay",
-                "Your draft history, saved and shareable",
+                "Characters rated across eight battle statistics",
+                "A blind character pool with limited passes to reroll",
+                "Role assignments that change each fighter's battle score",
+                "Saved results, winner declaration and instant rematches",
               ].map((item) => (
                 <li key={item} className="flex gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,0.9)]" />
@@ -167,17 +180,15 @@ function UniverseCard({
   onSelect: () => void;
 }) {
   const Glyph = GLYPHS[universe.glyph];
+  const multiverse = universe.id === "multiverse";
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={active}
-      className={`group relative overflow-hidden rounded-3xl border p-7 text-left transition-all duration-500 hover:-translate-y-1.5 ${
+    <article
+      className={`group relative overflow-hidden rounded-3xl border p-6 transition-all duration-500 hover:-translate-y-1.5 ${
         active
           ? "border-white/25 bg-white/[0.075] shadow-[0_28px_70px_-32px_rgba(0,0,0,0.95)]"
           : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.055]"
-      }`}
+      } ${multiverse ? "sm:col-span-2 lg:col-span-2" : ""}`}
       style={{ animationDelay: `${index * 70}ms` }}
     >
       <span
@@ -194,48 +205,52 @@ function UniverseCard({
         />
       )}
 
-      <span className="relative flex items-start justify-between">
-        <span
-          className="flex h-14 w-14 items-center justify-center rounded-2xl border transition-transform duration-500 group-hover:scale-110"
-          style={{
-            background: `linear-gradient(140deg, ${universe.accent}33, ${universe.accent2}1a)`,
-            borderColor: `${universe.accent}55`,
-            color: universe.accent2,
-          }}
-        >
-          <Glyph className="h-7 w-7" />
-        </span>
-
-        <span
-          className={`rounded-full border px-2.5 py-1 text-[0.58rem] font-bold tracking-[0.16em] uppercase transition-colors ${
-            active
-              ? "border-cyan-300/40 bg-cyan-300/10 text-cyan-200"
-              : "border-white/10 bg-white/[0.03] text-white/35"
-          }`}
-        >
-          {active ? "Selected" : "View"}
-        </span>
-      </span>
-
-      <span className="relative mt-6 block">
-        <span className="font-display text-2xl font-extrabold uppercase tracking-[0.04em] text-white">
-          {universe.name}
-        </span>
-        <span className="mt-2 block text-sm leading-relaxed text-white/45">
-          {universe.tagline}
-        </span>
-      </span>
-
-      <span className="relative mt-5 flex flex-wrap gap-1.5">
-        {universe.roles.slice(0, 4).map((role) => (
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={active}
+        className="relative w-full text-left"
+      >
+        <span className="flex items-start justify-between">
           <span
-            key={role}
-            className="rounded-md border border-white/8 bg-white/[0.03] px-2 py-0.5 text-[0.6rem] font-semibold tracking-[0.08em] text-white/40 uppercase"
+            className="flex h-14 w-14 items-center justify-center rounded-2xl border transition-transform duration-500 group-hover:scale-110"
+            style={{
+              background: `linear-gradient(140deg, ${universe.accent}33, ${universe.accent2}1a)`,
+              borderColor: `${universe.accent}55`,
+              color: universe.accent2,
+            }}
           >
-            {role}
+            <Glyph className="h-7 w-7" />
           </span>
-        ))}
-      </span>
-    </button>
+
+          <span
+            className={`rounded-full border px-2.5 py-1 text-[0.58rem] font-bold tracking-[0.16em] uppercase ${
+              active
+                ? "border-cyan-300/40 bg-cyan-300/10 text-cyan-200"
+                : "border-white/10 bg-white/[0.03] text-white/35"
+            }`}
+          >
+            {active ? "Selected" : "View"}
+          </span>
+        </span>
+
+        <span className="relative mt-6 block">
+          <span className="font-display text-2xl font-extrabold uppercase tracking-[0.04em] text-white">
+            {universe.name}
+          </span>
+          <span className="mt-2 block text-sm leading-relaxed text-white/45">
+            {universe.tagline}
+          </span>
+        </span>
+      </button>
+
+      <Link
+        href={`/draft?universe=${universe.id}`}
+        className="relative mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/65 transition-colors hover:text-cyan-200"
+      >
+        Draft in {universe.name}
+        <ArrowGlyph className="h-3.5 w-3.5" />
+      </Link>
+    </article>
   );
 }

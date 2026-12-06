@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ArrowGlyph, SparkGlyph } from "@/components/ui/glyphs";
 import { Eyebrow } from "@/components/ui/primitives";
 import { UNIVERSES } from "@/lib/universes";
@@ -28,16 +30,16 @@ export function MultiverseSection() {
               </p>
 
               <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
-                <a
-                  href="#universes"
+                <Link
+                  href="/draft?universe=multiverse"
                   className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-9 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_18px_50px_-16px_rgba(139,92,246,0.95)] transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                   <span className="relative z-10">Enter the multiverse</span>
                   <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </a>
+                </Link>
                 <span className="text-xs text-white/35">
-                  Cross-universe drafts unlock with the live roster.
+                  All 240 fighters are ready to draft.
                 </span>
               </div>
             </div>

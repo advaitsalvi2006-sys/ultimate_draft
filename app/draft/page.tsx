@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { DraftSetupProvider } from "@/components/draft/draft-setup-context";
 import { DraftSetupShell } from "@/components/draft/draft-setup-shell";
+import { DRAFT_MODE_MAP, type DraftModeId } from "@/lib/draft-modes";
 import type { UniverseId } from "@/lib/universes";
 import { UNIVERSE_MAP } from "@/lib/universes";
 
@@ -23,9 +24,18 @@ export default async function DraftSetupPage({
     candidate && candidate in UNIVERSE_MAP
       ? (candidate as UniverseId)
       : undefined;
+  const rawMode = params.mode;
+  const modeCandidate = Array.isArray(rawMode) ? rawMode[0] : rawMode;
+  const initialMode =
+    modeCandidate && modeCandidate in DRAFT_MODE_MAP
+      ? (modeCandidate as DraftModeId)
+      : undefined;
 
   return (
-    <DraftSetupProvider initialUniverse={initialUniverse}>
+    <DraftSetupProvider
+      initialUniverse={initialUniverse}
+      initialMode={initialMode}
+    >
       <DraftSetupShell />
     </DraftSetupProvider>
   );

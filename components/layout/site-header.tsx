@@ -103,12 +103,13 @@ export function SiteHeader() {
         </ul>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <a
-            href={sectionHref("#signin")}
-            className="rounded-full border border-white/12 px-5 py-2.5 text-sm font-semibold text-white/75 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
+          <span
+            aria-disabled="true"
+            title="Sign in is coming soon"
+            className="rounded-full border border-white/10 px-5 py-2.5 text-sm font-semibold text-white/30"
           >
-            Sign In
-          </a>
+            Sign In · Soon
+          </span>
           <Link
             href="/draft"
             className="group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-6 text-sm font-bold tracking-[0.08em] text-white uppercase shadow-[0_12px_34px_-14px_rgba(139,92,246,0.9)] transition-all duration-300 hover:-translate-y-0.5"
@@ -171,13 +172,13 @@ export function SiteHeader() {
             </Link>
           </li>
           <li className="mt-3 flex flex-col gap-2 border-t border-white/8 pt-4">
-            <a
-              href={sectionHref("#signin")}
-              onClick={() => setOpen(false)}
-              className="rounded-xl border border-white/12 px-4 py-3 text-center text-sm font-semibold text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white"
+            <span
+              aria-disabled="true"
+              title="Sign in is coming soon"
+              className="rounded-xl border border-white/10 px-4 py-3 text-center text-sm font-semibold text-white/30"
             >
-              Sign In
-            </a>
+              Sign In · Soon
+            </span>
             <Link
               href="/draft"
               onClick={() => setOpen(false)}

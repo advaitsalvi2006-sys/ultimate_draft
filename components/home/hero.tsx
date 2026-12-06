@@ -1,6 +1,8 @@
+import Link from "next/link";
+
 import { DraftBoardVisual } from "@/components/home/draft-board-visual";
-import { Eyebrow } from "@/components/ui/primitives";
 import { ArrowGlyph } from "@/components/ui/glyphs";
+import { Eyebrow } from "@/components/ui/primitives";
 
 export function Hero() {
   return (
@@ -13,43 +15,43 @@ export function Hero() {
       <div className="pointer-events-none absolute -right-32 top-40 -z-10 h-[30rem] w-[30rem] animate-aurora rounded-full bg-cyan-500/20 blur-[130px] [animation-delay:-7s]" />
       <div className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-72 w-72 rounded-full bg-amber-500/10 blur-[120px]" />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:px-10">
-        <div className="animate-reveal text-center lg:text-left">
-          <Eyebrow className="mx-auto lg:mx-0">Season One · Drafting now</Eyebrow>
+      <div className="mx-auto grid min-w-0 max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:px-10">
+        <div className="min-w-0 animate-reveal text-center lg:text-left">
+          <Eyebrow className="mx-auto lg:mx-0">Competitive Draft</Eyebrow>
 
-          <h1 className="mt-7 font-display text-[clamp(3rem,10vw,6.5rem)] font-extrabold uppercase leading-[0.86] tracking-[0.005em]">
-            <span className="block text-white">Build the</span>
-            <span className="gradient-text block">dream roster</span>
+          <h1 className="mt-7 font-display text-[clamp(3rem,9vw,6.4rem)] font-extrabold uppercase leading-[0.86] tracking-[0.005em]">
+            <span className="block text-white">Build Your Team.</span>
+            <span className="gradient-text block">Prove Your Power.</span>
           </h1>
 
           <p className="mx-auto mt-7 max-w-xl text-balance-tight text-lg leading-relaxed text-white/55 sm:text-xl lg:mx-0">
-            Draft fighters from every universe on your screen. Fill each role
-            with intent, then settle the argument one stat at a time.
+            Draft legendary fighters, assign every role with intent and battle
+            your roster against a friend or a sharp CPU opponent.
           </p>
 
           <div className="mt-10 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
-            <a
-              href="#universes"
+            <Link
+              href="/draft"
               className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-9 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_18px_50px_-16px_rgba(139,92,246,0.95)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_64px_-14px_rgba(34,211,238,0.75)]"
             >
               <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              <span className="relative z-10">Start drafting</span>
+              <span className="relative z-10">Start Drafting</span>
               <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </a>
+            </Link>
 
             <a
               href="#how-it-works"
               className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-white/14 bg-white/[0.045] px-9 text-sm font-bold tracking-[0.1em] text-white uppercase backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-white/[0.09] hover:text-white"
             >
-              See how it works
+              How It Works
             </a>
           </div>
 
           <dl className="mx-auto mt-14 grid max-w-xl grid-cols-3 gap-4 border-t border-white/8 pt-8 lg:mx-0">
             {[
-              { value: "6", label: "Universes" },
-              { value: "12", label: "Game modes" },
-              { value: "0–9999", label: "Rating scale" },
+              { value: "7", label: "Draft pools" },
+              { value: "240", label: "Fighters" },
+              { value: "3", label: "CPU levels" },
             ].map((stat) => (
               <div key={stat.label}>
                 <dt className="font-display text-2xl font-extrabold tracking-wide text-white sm:text-3xl">
@@ -63,7 +65,7 @@ export function Hero() {
           </dl>
         </div>
 
-        <div className="animate-reveal [animation-delay:140ms]">
+        <div className="min-w-0 animate-reveal [animation-delay:140ms]">
           <DraftBoardVisual />
         </div>
       </div>

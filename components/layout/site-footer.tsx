@@ -78,6 +78,14 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
+                  href={sectionHref("#features")}
+                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                >
+                  Features
+                </a>
+              </li>
+              <li>
+                <a
                   href={sectionHref("#roadmap")}
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >

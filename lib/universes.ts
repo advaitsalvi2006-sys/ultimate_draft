@@ -39,7 +39,7 @@ export const UNIVERSES: Universe[] = [
     accent2: "#f97316",
     glyph: "shield",
     roles: ["Captain", "Heavy", "Bruiser", "Speedster", "Tech", "Support"],
-    roster: "12 characters ready to draft",
+    roster: "40 characters ready to draft",
   },
   {
     id: "dc",
@@ -52,7 +52,7 @@ export const UNIVERSES: Universe[] = [
     accent2: "#38bdf8",
     glyph: "bolt",
     roles: ["Captain", "Justice", "Speedster", "Tank", "Support", "Mystic"],
-    roster: "12 characters ready to draft",
+    roster: "40 characters ready to draft",
   },
   {
     id: "anime",
@@ -65,7 +65,7 @@ export const UNIVERSES: Universe[] = [
     accent2: "#d946ef",
     glyph: "spark",
     roles: ["Captain", "Jutsu", "Taijutsu", "Summon", "Support", "Tank"],
-    roster: "12 characters ready to draft",
+    roster: "40 characters ready to draft",
   },
   {
     id: "cartoons",
@@ -78,7 +78,7 @@ export const UNIVERSES: Universe[] = [
     accent2: "#facc15",
     glyph: "bubbles",
     roles: ["Captain", "Wildcard", "Gadget", "Tank", "Support", "Healer"],
-    roster: "12 characters ready to draft",
+    roster: "40 characters ready to draft",
   },
   {
     id: "movies",
@@ -91,11 +91,11 @@ export const UNIVERSES: Universe[] = [
     accent2: "#a855f7",
     glyph: "clapper",
     roles: ["Captain", "Lead", "Antagonist", "Tank", "Support", "Healer"],
-    roster: "12 characters ready to draft",
+    roster: "40 characters ready to draft",
   },
   {
     id: "games",
-    name: "Games",
+    name: "Video Games",
     short: "GM",
     tagline: "Player characters and final bosses",
     description:
@@ -104,7 +104,7 @@ export const UNIVERSES: Universe[] = [
     accent2: "#22d3ee",
     glyph: "pad",
     roles: ["Captain", "Pro", "Tank", "Support", "Healer", "Boss"],
-    roster: "12 characters ready to draft",
+    roster: "40 characters ready to draft",
   },
 ];
 
@@ -125,7 +125,7 @@ export const MULTIVERSE: Universe = {
   accent2: "#a78bfa",
   glyph: "layers",
   roles: MULTIVERSE_ROLES,
-  roster: "72 characters across six universes",
+  roster: "240 characters across six universes",
 };
 
 export const SELECTABLE_UNIVERSES: Universe[] = [...UNIVERSES, MULTIVERSE];

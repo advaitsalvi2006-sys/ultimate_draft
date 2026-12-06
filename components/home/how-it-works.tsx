@@ -1,29 +1,39 @@
+import {
+  ClapperGlyph,
+  CrosshairGlyph,
+  TrophyGlyph,
+  UsersGlyph,
+} from "@/components/ui/glyphs";
 import { SectionHeading } from "@/components/ui/primitives";
 
 const STEPS = [
   {
     number: "01",
-    title: "Pick your universe",
-    body: "Marvel, DC, Anime, Cartoons, Movies or Games. The whole site re-themes and the pool loads with characters rated for that world.",
+    title: "Choose your universe.",
+    body: "Pick Marvel, DC, Anime, Cartoons, Movies, Video Games or open the full Multiverse pool.",
     accent: "#8b5cf6",
+    Glyph: CrosshairGlyph,
   },
   {
     number: "02",
-    title: "Draw and place",
-    body: "Every turn you pull a random fighter, then slot them into a role. Keep them, or spend a pass to reroll the draw.",
+    title: "Set up your draft.",
+    body: "Name your side, choose Local 1v1 or CPU, then set team size, filters, role and passes.",
     accent: "#22d3ee",
+    Glyph: ClapperGlyph,
   },
   {
     number: "03",
-    title: "Fight role by role",
-    body: "Captain against Captain, Tank against Tank. Higher rating wins the round, most rounds wins the battle.",
+    title: "Build your team.",
+    body: "Draw fighters from the pool, reveal their stats and assign each one to a valid team role.",
     accent: "#f5a524",
+    Glyph: UsersGlyph,
   },
   {
     number: "04",
-    title: "Climb the board",
-    body: "Results feed your rating, your history and the season leaderboard. Every argument leaves a receipt.",
+    title: "Battle and discover the winner.",
+    body: "Lock both rosters, calculate every role score and declare the higher team the winner.",
     accent: "#f472b6",
+    Glyph: TrophyGlyph,
   },
 ];
 
@@ -37,44 +47,62 @@ export function HowItWorks() {
           eyebrow="The loop"
           title={
             <>
-              Four steps,
+              Four steps from
               <br />
-              <span className="gradient-text">endless arguments</span>
+              <span className="gradient-text">empty board to winner</span>
             </>
           }
-          description="The core loop is intentionally small. Everything else in Ultimate Draft is built on top of it."
+          description="The complete competitive loop is live, from setup through the final result screen."
         />
 
         <ol className="mt-14 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {STEPS.map((step) => (
-            <li
-              key={step.number}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.055]"
-            >
-              <span
-                className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-0 blur-[55px] transition-opacity duration-500 group-hover:opacity-100"
-                style={{ background: step.accent }}
-              />
+          {STEPS.map((step) => {
+            const Glyph = step.Glyph;
 
-              <span className="relative font-display text-4xl font-extrabold tracking-[0.04em] text-white/12 transition-colors duration-500 group-hover:text-white/25">
-                {step.number}
-              </span>
+            return (
+              <li
+                key={step.number}
+                className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-white/20 hover:bg-white/[0.055]"
+              >
+                <span
+                  className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-0 blur-[55px] transition-opacity duration-500 group-hover:opacity-100"
+                  style={{ background: step.accent }}
+                />
 
-              <span className="relative mt-5 block">
-                <span className="font-display text-xl font-extrabold uppercase tracking-[0.04em] text-white">
-                  {step.title}
+                <div className="relative flex items-start justify-between gap-4">
+                  <span
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl border"
+                    style={{
+                      background: `${step.accent}20`,
+                      borderColor: `${step.accent}44`,
+                      color: step.accent,
+                    }}
+                  >
+                    <Glyph className="h-6 w-6" />
+                  </span>
+                  <span className="font-display text-3xl font-extrabold tracking-[0.04em] text-white/12 transition-colors duration-500 group-hover:text-white/25">
+                    {step.number}
+                  </span>
+                </div>
+
+                <span className="relative mt-6 block">
+                  <span className="font-display text-xl font-extrabold uppercase tracking-[0.04em] text-white">
+                    {step.title}
+                  </span>
+                  <span className="mt-3 block text-sm leading-relaxed text-white/50">
+                    {step.body}
+                  </span>
                 </span>
-                <span className="mt-3 block text-sm leading-relaxed text-white/50">
-                  {step.body}
-                </span>
-              </span>
 
-              <span
-                className="relative mt-6 block h-0.5 w-10 rounded-full transition-all duration-500 group-hover:w-20"
-                style={{ background: `linear-gradient(90deg, ${step.accent}, transparent)` }}
-              />
-            </li>
-          ))}
+                <span
+                  className="relative mt-6 block h-0.5 w-10 rounded-full transition-all duration-500 group-hover:w-20"
+                  style={{
+                    background: `linear-gradient(90deg, ${step.accent}, transparent)`,
+                  }}
+                />
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

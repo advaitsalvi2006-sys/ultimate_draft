@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { useDraftArena } from "@/components/draft/draft-arena-context";
 import { CharacterCard } from "@/components/arena/character-card";
 import { TeamPanel } from "@/components/arena/team-panel";
-import { ArrowGlyph, CheckGlyph, TrophyGlyph } from "@/components/ui/glyphs";
+import { ArrowGlyph, CheckGlyph, CpuGlyph, TrophyGlyph } from "@/components/ui/glyphs";
 import { Eyebrow, Pill } from "@/components/ui/primitives";
 import { CHARACTER_CATEGORIES } from "@/lib/draft-config";
 import type { DraftPlayerId } from "@/lib/draft-engine";
@@ -103,20 +103,27 @@ export function ArenaShell() {
 
   const seat = draft ? SEAT_ACCENT[draft.currentPlayer] : SEAT_ACCENT.player1;
   const character = draft ? currentCharacter(draft) : null;
+  const cpuThinking = Boolean(
+    draft && config.mode === "cpu" && draft.currentPlayer === "player2",
+  );
+  const player1Seat = config.mode === "cpu" ? "You" : "Player 1";
+  const player2Seat = config.mode === "cpu" ? "CPU" : "Player 2";
 
   const assignable = useMemo(
-    () => (draft ? assignableSlots(draft).map((slot) => slot.id) : []),
-    [draft],
+    () =>
+      draft && !cpuThinking
+        ? assignableSlots(draft).map((slot) => slot.id)
+        : [],
+    [cpuThinking, draft],
   );
 
   const setupBlocked = Object.keys(errors).length > 0;
-  const modeBlocked = config.mode !== "local";
 
   const filled = draft ? filledSlots(draft) : 0;
   const slots = draft ? totalSlots(draft) : config.rules.teamSize * 2;
 
   return (
-    <div className="relative pb-24 pt-28 sm:pt-32">
+    <div className="relative overflow-hidden pb-24 pt-28 sm:pt-32">
       <div className="pointer-events-none absolute inset-0 -z-10 grid-lines [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
       <div className="pointer-events-none absolute inset-0 -z-10 starfield opacity-50" />
       <div
@@ -170,7 +177,7 @@ export function ArenaShell() {
 
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <Eyebrow>Stage 3 · Draft arena</Eyebrow>
+            <Eyebrow>Live · Draft arena</Eyebrow>
             <h1 className="mt-6 font-display text-[clamp(2.6rem,7vw,4.6rem)] font-extrabold uppercase leading-[0.9]">
               <span className="block text-white">The board is</span>
               <span className="gradient-text block">live</span>
@@ -237,19 +244,12 @@ export function ArenaShell() {
                   : ""}
               </p>
 
-              {(setupBlocked || modeBlocked) && (
+              {setupBlocked && (
                 <div className="mt-6 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-5">
                   <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-amber-200/90">
                     Setup needs attention
                   </p>
                   <ul className="mt-3 space-y-2 text-sm text-white/60">
-                    {modeBlocked && (
-                      <li className="flex items-start gap-3">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                        Only Local 1v1 is playable in this stage. CPU and online
-                        modes arrive later.
-                      </li>
-                    )}
                     {Object.entries(errors).map(([field, message]) => (
                       <li key={field} className="flex items-start gap-3">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
@@ -270,7 +270,7 @@ export function ArenaShell() {
               <button
                 type="button"
                 onClick={start}
-                disabled={setupBlocked || modeBlocked}
+                disabled={setupBlocked}
                 className="group relative mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-8 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 sm:w-auto"
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
@@ -285,9 +285,13 @@ export function ArenaShell() {
               </p>
               <ol className="mt-5 space-y-4">
                 {[
-                  "The active player draws a random character from the pool.",
+                  config.mode === "cpu"
+                    ? "The player draws from the pool while the CPU evaluates the board."
+                    : "The active player draws a random character from the pool.",
                   "The reveal locks until the character is placed or passed.",
-                  "Placing fills one open role. Filled roles can never be overwritten.",
+                  config.mode === "cpu"
+                    ? "The CPU selects a character, assigns a valid role and continues automatically."
+                    : "Placing fills one open role. Filled roles can never be overwritten.",
                   "A pass returns the character to the pool and redraws it.",
                   "Turns alternate until every slot on both teams is filled.",
                 ].map((line, index) => (
@@ -307,7 +311,7 @@ export function ArenaShell() {
           <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.25fr_1fr] lg:items-start">
             <TeamPanel
               player={draft.players.player1}
-              seat={SEAT_ACCENT.player1.label}
+              seat={player1Seat}
               accent={SEAT_ACCENT.player1.accent}
               accent2={SEAT_ACCENT.player1.accent2}
               active={draft.currentPlayer === "player1"}
@@ -370,6 +374,11 @@ export function ArenaShell() {
                     >
                       {draft.players[draft.currentPlayer].name}
                     </p>
+                    {cpuThinking && (
+                      <p className="mt-1.5 text-xs font-semibold text-amber-200/90">
+                        Ultimate CPU is thinking...
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -389,6 +398,7 @@ export function ArenaShell() {
               {character ? (
                 <>
                   <CharacterCard
+                    key={character.id}
                     character={character}
                     accent={universe.accent}
                     accent2={universe.accent2}
@@ -397,7 +407,7 @@ export function ArenaShell() {
                   <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.28em] text-white/40">
-                        Assign a role
+                        {cpuThinking ? "CPU role assignment" : "Assign a role"}
                       </p>
                       {draft.lockedRole && (
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 text-[0.55rem] font-bold uppercase tracking-[0.16em] text-amber-200">
@@ -445,11 +455,12 @@ export function ArenaShell() {
                         type="button"
                         onClick={pass}
                         disabled={
+                          cpuThinking ||
                           draft.players[draft.currentPlayer].passesRemaining <= 0
                         }
                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/14 bg-white/[0.045] px-6 text-xs font-bold tracking-[0.12em] text-white uppercase transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
                       >
-                        Pass and redraw
+                        {cpuThinking ? "CPU is choosing" : "Pass and redraw"}
                       </button>
 
                       <span className="text-xs text-white/35">
@@ -468,16 +479,22 @@ export function ArenaShell() {
                   <div className="pointer-events-none absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-white/10 to-transparent bg-[length:200%_100%]" />
                   <div className="relative flex items-center gap-4">
                     <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05]">
-                      <span className="font-display text-2xl font-extrabold text-white/80">
-                        ?
-                      </span>
+                      {cpuThinking ? (
+                        <CpuGlyph className="h-8 w-8 animate-pulse text-amber-200" />
+                      ) : (
+                        <span className="font-display text-2xl font-extrabold text-white/80">
+                          ?
+                        </span>
+                      )}
                     </span>
                     <div>
                       <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.3em] text-amber-200/90">
-                        Drawing now
+                        {cpuThinking ? "CPU turn" : "Drawing now"}
                       </p>
                       <p className="mt-1 text-sm text-white/50">
-                        Pulling the next card from the pool…
+                        {cpuThinking
+                          ? "Ultimate CPU is thinking..."
+                          : "Pulling the next card from the pool…"}
                       </p>
                     </div>
                   </div>
@@ -487,7 +504,7 @@ export function ArenaShell() {
 
             <TeamPanel
               player={draft.players.player2}
-              seat={SEAT_ACCENT.player2.label}
+              seat={player2Seat}
               accent={SEAT_ACCENT.player2.accent}
               accent2={SEAT_ACCENT.player2.accent2}
               active={draft.currentPlayer === "player2"}

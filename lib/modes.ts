@@ -27,7 +27,7 @@ export const GAME_MODES: GameMode[] = [
     description:
       "Draw from a live pool and slot every fighter into a role that actually fits them.",
     accent: "#8b5cf6",
-    status: "in-progress",
+    status: "available",
   },
   {
     id: "online",
@@ -41,9 +41,9 @@ export const GAME_MODES: GameMode[] = [
     id: "cpu",
     name: "Play Against CPU",
     description:
-      "Four AI opponents that draft with real intent instead of rolling dice.",
+      "Three AI opponents that draft with real intent instead of rolling dice.",
     accent: "#f5a524",
-    status: "planned",
+    status: "available",
   },
   {
     id: "random",
@@ -67,15 +67,15 @@ export const GAME_MODES: GameMode[] = [
     description:
       "Per-role ratings, ability breakdowns and a comparison view for every fighter.",
     accent: "#67e8f9",
-    status: "planned",
+    status: "available",
   },
   {
     id: "battle",
     name: "Battle Simulation",
     description:
-      "Role-by-role resolution with a replayable timeline of how each round was won.",
+      "Role-by-role resolution with a transparent score breakdown and winner declaration.",
     accent: "#fbbf24",
-    status: "planned",
+    status: "available",
   },
   {
     id: "leaderboard",
@@ -128,6 +128,7 @@ export type NavLink = {
 export const NAV_LINKS: NavLink[] = [
   { label: "Universes", href: "#universes" },
   { label: "Game Modes", href: "#modes" },
+  { label: "Features", href: "#features" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "Roadmap", href: "#roadmap" },
 ];

@@ -50,7 +50,7 @@ export const DRAFT_MODES: DraftMode[] = [
     glyph: "globe",
     status: "coming-soon",
     setupNote:
-      "Online drafting needs accounts and a live server. Both arrive with Stage 4.",
+      "Online drafting needs accounts and a live server. Both are planned for a future release.",
   },
   {
     id: "tournament",
@@ -63,7 +63,7 @@ export const DRAFT_MODES: DraftMode[] = [
     glyph: "trophy",
     status: "coming-soon",
     setupNote:
-      "Tournaments need a player pool and a bracket engine. Both arrive with Stage 5.",
+      "Tournaments need a player pool and a bracket engine. Both are planned for a future release.",
   },
 ];
 

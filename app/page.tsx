@@ -1,4 +1,5 @@
 import { CtaBand } from "@/components/home/cta-band";
+import { FeatureShowcase } from "@/components/home/feature-showcase";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { ModesGrid } from "@/components/home/modes-grid";
@@ -14,6 +15,7 @@ export default function Home() {
       <MultiverseSection />
       <HowItWorks />
       <ModesGrid />
+      <FeatureShowcase />
       <Roadmap />
       <CtaBand />
     </>

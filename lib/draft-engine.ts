@@ -254,6 +254,53 @@ export function drawCharacter(
   };
 }
 
+export function drawCharacterById(
+  state: DraftState,
+  characterId: string,
+): DraftResult {
+  if (state.phase === "complete") {
+    return { ok: false, state, error: "This draft is already finished." };
+  }
+
+  if (state.phase === "pool-empty") {
+    return {
+      ok: false,
+      state,
+      error: "The pool is empty. There is nothing left to draw.",
+    };
+  }
+
+  if (state.phase !== "awaiting-draw") {
+    return {
+      ok: false,
+      state,
+      error: "Resolve the current reveal before drawing again.",
+    };
+  }
+
+  const index = state.pool.indexOf(characterId);
+
+  if (index === -1) {
+    return {
+      ok: false,
+      state,
+      error: "That character is no longer available in the pool.",
+    };
+  }
+
+  const pool = state.pool.filter((_, position) => position !== index);
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      pool,
+      currentCharacterId: characterId,
+      phase: "awaiting-assignment",
+    },
+  };
+}
+
 export function assignCharacter(
   state: DraftState,
   slotId: string,

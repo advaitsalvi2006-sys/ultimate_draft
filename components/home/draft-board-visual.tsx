@@ -27,7 +27,7 @@ export function DraftBoardVisual() {
           <div className="space-y-2.5">
             <div className="rounded-xl border border-violet-400/25 bg-violet-500/[0.07] px-3 py-2">
               <span className="font-display text-[0.68rem] font-bold tracking-[0.2em] text-violet-200 uppercase">
-                Player One
+                Your Team
               </span>
             </div>
             {ROLE_ROWS.map((row) => (
@@ -56,7 +56,7 @@ export function DraftBoardVisual() {
           <div className="space-y-2.5">
             <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/[0.07] px-3 py-2">
               <span className="font-display text-[0.68rem] font-bold tracking-[0.2em] text-cyan-200 uppercase">
-                Player Two
+                Ultimate CPU
               </span>
             </div>
             {ROLE_ROWS.map((row) => (
@@ -94,7 +94,7 @@ export function DraftBoardVisual() {
                 Drawing now
               </p>
               <p className="mt-0.5 truncate text-sm font-semibold text-white/85">
-                Tap to reveal a fighter
+                Reveal the next fighter
               </p>
             </div>
           </div>
@@ -103,16 +103,16 @@ export function DraftBoardVisual() {
 
       <div className="absolute -left-4 top-1/3 hidden animate-float-slow rounded-2xl border border-white/10 bg-void-raised/90 px-3.5 py-2.5 backdrop-blur-xl sm:block">
         <p className="font-display text-[0.58rem] font-bold tracking-[0.2em] text-white/40 uppercase">
-          Win rate
+          Team size
         </p>
-        <p className="font-display text-xl font-extrabold text-white">68%</p>
+        <p className="font-display text-xl font-extrabold text-white">5</p>
       </div>
 
       <div className="absolute -right-3 bottom-16 hidden animate-float rounded-2xl border border-white/10 bg-void-raised/90 px-3.5 py-2.5 backdrop-blur-xl sm:block">
         <p className="font-display text-[0.58rem] font-bold tracking-[0.2em] text-white/40 uppercase">
-          Rating
+          Battle ready
         </p>
-        <p className="font-display text-xl font-extrabold text-cyan-200">1,842</p>
+        <p className="font-display text-xl font-extrabold text-cyan-200">10 / 10</p>
       </div>
     </div>
   );

@@ -20,7 +20,7 @@ import {
   isRoleValid,
   validateDraftSetup,
 } from "@/lib/draft-config";
-import { DRAFT_MODES } from "@/lib/draft-modes";
+import { DRAFT_MODES, type DraftModeId } from "@/lib/draft-modes";
 import type { UniverseId } from "@/lib/universes";
 import { UNIVERSE_MAP } from "@/lib/universes";
 
@@ -70,6 +70,7 @@ function sanitizeSetup(
   stored: Partial<DraftSetup>,
   fallback: DraftSetup,
   keepFallbackUniverse: boolean,
+  keepFallbackMode: boolean,
 ): DraftSetup {
   const storedUniverse =
     stored.universe && UNIVERSE_MAP[stored.universe]
@@ -78,7 +79,8 @@ function sanitizeSetup(
 
   const universe = keepFallbackUniverse ? fallback.universe : storedUniverse;
 
-  const mode = DRAFT_MODES.find((item) => item.id === stored.mode)?.id;
+  const storedMode = DRAFT_MODES.find((item) => item.id === stored.mode)?.id;
+  const mode = keepFallbackMode ? fallback.mode : storedMode;
 
   const cpuDifficulty = CPU_DIFFICULTIES.find(
     (item) => item.id === stored.cpuDifficulty,
@@ -120,9 +122,11 @@ function sanitizeSetup(
 export function DraftSetupProvider({
   children,
   initialUniverse,
+  initialMode,
 }: {
   children: ReactNode;
   initialUniverse?: UniverseId;
+  initialMode?: DraftModeId;
 }) {
   const storedJson = useSyncExternalStore(
     subscribe,
@@ -131,7 +135,7 @@ export function DraftSetupProvider({
   );
 
   const setup = useMemo(() => {
-    const fallback = createDraftSetup(initialUniverse);
+    const fallback = createDraftSetup(initialUniverse, initialMode);
 
     if (!storedJson) return fallback;
 
@@ -140,11 +144,12 @@ export function DraftSetupProvider({
         JSON.parse(storedJson) as Partial<DraftSetup>,
         fallback,
         Boolean(initialUniverse),
+        Boolean(initialMode),
       );
     } catch {
       return fallback;
     }
-  }, [storedJson, initialUniverse]);
+  }, [storedJson, initialMode, initialUniverse]);
 
   useEffect(() => {
     const universe = UNIVERSE_MAP[setup.universe];

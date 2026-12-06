@@ -3,7 +3,7 @@ import { DRAFT_MODE_MAP } from "@/lib/draft-modes";
 import type { UniverseId } from "@/lib/universes";
 import { UNIVERSE_MAP } from "@/lib/universes";
 
-export type CpuDifficulty = "easy" | "medium" | "hard" | "impossible";
+export type CpuDifficulty = "easy" | "medium" | "hard";
 export type TeamSize = 3 | 5 | 10;
 export type CharacterCategory = "heroes" | "villains" | "all";
 export type RoleChoice = "any" | string;
@@ -33,30 +33,26 @@ export const CPU_DIFFICULTIES: {
   {
     id: "easy",
     label: "Easy",
-    blurb: "Drafts loosely and rarely contests a contested role.",
+    blurb: "Makes mostly random picks with valid role assignments.",
     accent: "#4ade80",
   },
   {
     id: "medium",
     label: "Medium",
-    blurb: "Takes the obvious upgrades and protects its captain slot.",
+    blurb: "Builds a balanced roster from stats and role suitability.",
     accent: "#22d3ee",
   },
   {
     id: "hard",
     label: "Hard",
-    blurb: "Reads your board and starts countering your role plan.",
+    blurb: "Reads both teams and pursues the strongest strategic score.",
     accent: "#f5a524",
-  },
-  {
-    id: "impossible",
-    label: "Impossible",
-    blurb: "Punishes every wasted pick. Bring your argument.",
-    accent: "#f43f5e",
   },
 ];
 
 export const TEAM_SIZES: TeamSize[] = [3, 5, 10];
+
+export const CPU_DEFAULT_NAME = "Ultimate CPU";
 
 export const CHARACTER_CATEGORIES: {
   id: CharacterCategory;
@@ -95,8 +91,15 @@ export const DEFAULT_SETUP: DraftSetup = {
   role: "any",
 };
 
-export function createDraftSetup(universe?: UniverseId): DraftSetup {
-  return { ...DEFAULT_SETUP, universe: universe ?? DEFAULT_SETUP.universe };
+export function createDraftSetup(
+  universe?: UniverseId,
+  mode: DraftModeId = DEFAULT_SETUP.mode,
+): DraftSetup {
+  return {
+    ...DEFAULT_SETUP,
+    universe: universe ?? DEFAULT_SETUP.universe,
+    mode,
+  };
 }
 
 export function clampPasses(value: number): number {
@@ -166,7 +169,12 @@ export function buildDraftConfig(setup: DraftSetup): DraftConfig {
     mode: setup.mode,
     players: {
       one: setup.player1Name.trim(),
-      two: setup.mode === "local" ? setup.player2Name.trim() : null,
+      two:
+        setup.mode === "local"
+          ? setup.player2Name.trim()
+          : setup.mode === "cpu"
+            ? CPU_DEFAULT_NAME
+            : null,
     },
     cpu:
       setup.mode === "cpu"

@@ -57,7 +57,7 @@ export function SetupReview() {
         setup.mode === "local"
           ? setup.player2Name.trim() || "Not set"
           : setup.mode === "cpu"
-            ? "CPU"
+            ? "Ultimate CPU"
             : "Not used",
       detail:
         setup.mode === "local"

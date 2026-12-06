@@ -12,6 +12,7 @@ import {
 
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
 import type { BattleResult } from "@/lib/battle-engine";
+import { chooseCpuAssignment, chooseCpuCharacter } from "@/lib/cpu-engine";
 import type { DraftConfig, DraftSetupErrors } from "@/lib/draft-config";
 import { buildDraftConfig, validateDraftSetup } from "@/lib/draft-config";
 import type { DraftState } from "@/lib/draft-engine";
@@ -19,6 +20,7 @@ import {
   assignCharacter,
   createDraftState,
   drawCharacter,
+  drawCharacterById,
   passCharacter,
   restartDraft,
 } from "@/lib/draft-engine";
@@ -29,6 +31,8 @@ import {
 } from "@/lib/draft-storage";
 
 const DRAW_DELAY = 420;
+const CPU_THINK_DELAY = 650;
+const CPU_REVEAL_DELAY = 900;
 
 type ArenaStore = {
   draft: DraftState | null;
@@ -126,6 +130,9 @@ export function draftSignature(config: DraftConfig): string {
   return [
     config.universe,
     config.mode,
+    config.players.one,
+    config.players.two ?? "",
+    config.cpu?.difficulty ?? "",
     config.rules.teamSize,
     config.rules.passes,
     config.rules.category,
@@ -158,12 +165,149 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
     arena.signature === signature && arena.signature ? arena.result : null;
 
   useEffect(() => {
-    if (!activeDraft || activeDraft.phase !== "awaiting-draw") return;
+    if (!activeDraft) return;
+
+    const isCpuTurn =
+      activeDraft.config.mode === "cpu" &&
+      activeDraft.currentPlayer === "player2";
+
+    if (isCpuTurn && activeDraft.phase === "awaiting-draw") {
+      const timer = window.setTimeout(() => {
+        const latest = getSnapshot().draft;
+
+        if (
+          !latest ||
+          latest.phase !== "awaiting-draw" ||
+          draftSignature(latest.config) !== signature ||
+          latest.config.mode !== "cpu" ||
+          latest.currentPlayer !== "player2"
+        ) {
+          return;
+        }
+
+        const decision = chooseCpuCharacter(latest);
+
+        if (!decision) {
+          const nextState = { ...latest, phase: "pool-empty" as const };
+
+          update({
+            draft: nextState,
+            result: null,
+            error: "The CPU has no valid character or role left to select.",
+          });
+          writeStoredDraft({
+            signature: draftSignature(latest.config),
+            state: nextState,
+            result: null,
+          });
+          return;
+        }
+
+        const result = drawCharacterById(latest, decision.characterId);
+
+        if (!result.ok) {
+          const nextState = { ...latest, phase: "pool-empty" as const };
+
+          update({
+            draft: nextState,
+            result: null,
+            error: result.error,
+          });
+          writeStoredDraft({
+            signature: draftSignature(latest.config),
+            state: nextState,
+            result: null,
+          });
+          return;
+        }
+
+        update({ draft: result.state, result: null, error: null });
+        writeStoredDraft({
+          signature: draftSignature(latest.config),
+          state: result.state,
+          result: null,
+        });
+      }, CPU_THINK_DELAY);
+
+      return () => window.clearTimeout(timer);
+    }
+
+    if (isCpuTurn && activeDraft.phase === "awaiting-assignment") {
+      const timer = window.setTimeout(() => {
+        const latest = getSnapshot().draft;
+
+        if (
+          !latest ||
+          latest.phase !== "awaiting-assignment" ||
+          draftSignature(latest.config) !== signature ||
+          latest.config.mode !== "cpu" ||
+          latest.currentPlayer !== "player2"
+        ) {
+          return;
+        }
+
+        const decision = chooseCpuAssignment(latest);
+
+        if (!decision) {
+          const nextState = { ...latest, phase: "pool-empty" as const };
+
+          update({
+            draft: nextState,
+            result: null,
+            error: "The CPU has no valid role available for this reveal.",
+          });
+          writeStoredDraft({
+            signature: draftSignature(latest.config),
+            state: nextState,
+            result: null,
+          });
+          return;
+        }
+
+        const result =
+          decision.action === "pass"
+            ? passCharacter(latest)
+            : assignCharacter(latest, decision.slotId);
+
+        if (!result.ok) {
+          const nextState = { ...latest, phase: "pool-empty" as const };
+
+          update({
+            draft: nextState,
+            result: null,
+            error: result.error,
+          });
+          writeStoredDraft({
+            signature: draftSignature(latest.config),
+            state: nextState,
+            result: null,
+          });
+          return;
+        }
+
+        update({ draft: result.state, result: null, error: null });
+        writeStoredDraft({
+          signature: draftSignature(latest.config),
+          state: result.state,
+          result: null,
+        });
+      }, CPU_REVEAL_DELAY);
+
+      return () => window.clearTimeout(timer);
+    }
+
+    if (activeDraft.phase !== "awaiting-draw") return;
 
     const timer = window.setTimeout(() => {
       const latest = getSnapshot().draft;
 
-      if (!latest || latest.phase !== "awaiting-draw") return;
+      if (
+        !latest ||
+        latest.phase !== "awaiting-draw" ||
+        draftSignature(latest.config) !== signature
+      ) {
+        return;
+      }
 
       const result = drawCharacter(latest);
 
@@ -217,6 +361,14 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
 
       if (!current) return;
 
+      if (
+        current.config.mode === "cpu" &&
+        current.currentPlayer === "player2"
+      ) {
+        update({ error: "Ultimate CPU is choosing right now." });
+        return;
+      }
+
       const result = assignCharacter(current, slotId);
 
       if (!result.ok) {
@@ -237,16 +389,25 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
   const pass = useCallback(() => {
     const current = getSnapshot().draft;
 
-    if (!current) return;
+      if (!current) return;
 
-    const result = passCharacter(current);
+      if (
+        current.config.mode === "cpu" &&
+        current.currentPlayer === "player2"
+      ) {
+        update({ error: "Ultimate CPU is choosing right now." });
+        return;
+      }
 
-    if (!result.ok) {
-      update({ error: result.error });
-      return;
-    }
-    update({ draft: result.state, result: null, error: null });
-    writeStoredDraft({
+      const result = passCharacter(current);
+
+      if (!result.ok) {
+        update({ error: result.error });
+        return;
+      }
+
+      update({ draft: result.state, result: null, error: null });
+      writeStoredDraft({
       signature: draftSignature(current.config),
       state: result.state,
       result: null,
