@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
+import type { BattleResult } from "@/lib/battle-engine";
 import type { DraftConfig, DraftSetupErrors } from "@/lib/draft-config";
 import { buildDraftConfig, validateDraftSetup } from "@/lib/draft-config";
 import type { DraftState } from "@/lib/draft-engine";
@@ -18,22 +19,21 @@ import {
   assignCharacter,
   createDraftState,
   drawCharacter,
-  isDraftState,
   passCharacter,
   restartDraft,
 } from "@/lib/draft-engine";
+import {
+  readStoredDraft,
+  subscribeDraftStorage,
+  writeStoredDraft,
+} from "@/lib/draft-storage";
 
-const STORAGE_KEY = "ultimate-draft:draft-state:v1";
 const DRAW_DELAY = 420;
-
-type StoredDraft = {
-  signature: string;
-  state: DraftState;
-};
 
 type ArenaStore = {
   draft: DraftState | null;
   signature: string | null;
+  result: BattleResult | null;
   error: string | null;
   ready: boolean;
 };
@@ -41,6 +41,7 @@ type ArenaStore = {
 const SERVER_STORE: ArenaStore = {
   draft: null,
   signature: null,
+  result: null,
   error: null,
   ready: false,
 };
@@ -55,44 +56,29 @@ function emit(): void {
 
 function subscribe(listener: () => void) {
   listeners = [...listeners, listener];
-  window.addEventListener("storage", listener);
+
+  const unsubscribeStorage = subscribeDraftStorage(() => {
+    const stored = readStoredDraft();
+
+    store = {
+      ...store,
+      draft: stored?.state ?? null,
+      signature: stored?.signature ?? null,
+      result: stored?.result ?? null,
+    };
+
+    emit();
+  });
 
   return () => {
     listeners = listeners.filter((item) => item !== listener);
-    window.removeEventListener("storage", listener);
+    unsubscribeStorage();
   };
 }
 
 function update(patch: Partial<ArenaStore>): void {
   store = { ...store, ...patch };
   emit();
-}
-
-function readStoredDraft(): StoredDraft | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw) as Partial<StoredDraft>;
-
-    if (!parsed || typeof parsed.signature !== "string") return null;
-    if (!isDraftState(parsed.state)) return null;
-
-    return { signature: parsed.signature, state: parsed.state };
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredDraft(signature: string, state: DraftState): void {
-  try {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ signature, state } satisfies StoredDraft),
-    );
-  } catch {
-    return;
-  }
 }
 
 function ensureInitialized(): void {
@@ -102,7 +88,12 @@ function ensureInitialized(): void {
   const stored = readStoredDraft();
 
   if (stored) {
-    store = { ...store, draft: stored.state, signature: stored.signature };
+    store = {
+      ...store,
+      draft: stored.state,
+      signature: stored.signature,
+      result: stored.result,
+    };
   }
 }
 
@@ -117,6 +108,7 @@ function getServerSnapshot(): ArenaStore {
 
 type DraftArenaContextValue = {
   draft: DraftState | null;
+  result: BattleResult | null;
   error: string | null;
   ready: boolean;
   config: DraftConfig;
@@ -150,16 +142,20 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
   const arena = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    update({ ready: true });
+    const stored = readStoredDraft();
+
+    update({
+      draft: stored?.state ?? null,
+      signature: stored?.signature ?? null,
+      result: stored?.result ?? null,
+      ready: true,
+    });
   }, []);
 
   const activeDraft =
     arena.signature === signature && arena.signature ? arena.draft : null;
-
-  useEffect(() => {
-    if (!arena.ready || !activeDraft) return;
-    writeStoredDraft(signature, activeDraft);
-  }, [arena.ready, activeDraft, signature]);
+  const activeResult =
+    arena.signature === signature && arena.signature ? arena.result : null;
 
   useEffect(() => {
     if (!activeDraft || activeDraft.phase !== "awaiting-draw") return;
@@ -172,24 +168,46 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
       const result = drawCharacter(latest);
 
       if (!result.ok) {
+        const nextState = { ...latest, phase: "pool-empty" as const };
+
         update({
-          draft: { ...latest, phase: "pool-empty" },
+          draft: nextState,
+          result: null,
           error: result.error,
+        });
+        writeStoredDraft({
+          signature: draftSignature(latest.config),
+          state: nextState,
+          result: null,
         });
         return;
       }
 
-      update({ draft: result.state, error: null });
+      update({ draft: result.state, result: null, error: null });
+      writeStoredDraft({
+        signature: draftSignature(latest.config),
+        state: result.state,
+        result: null,
+      });
     }, DRAW_DELAY);
 
     return () => window.clearTimeout(timer);
   }, [activeDraft, signature]);
 
   const start = useCallback(() => {
+    const state = createDraftState(config);
+    const nextSignature = draftSignature(config);
+
     update({
-      draft: createDraftState(config),
-      signature: draftSignature(config),
+      draft: state,
+      signature: nextSignature,
+      result: null,
       error: null,
+    });
+    writeStoredDraft({
+      signature: nextSignature,
+      state,
+      result: null,
     });
   }, [config]);
 
@@ -206,7 +224,12 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      update({ draft: result.state, error: null });
+      update({ draft: result.state, result: null, error: null });
+      writeStoredDraft({
+        signature: draftSignature(current.config),
+        state: result.state,
+        result: null,
+      });
     },
     [],
   );
@@ -222,17 +245,31 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
       update({ error: result.error });
       return;
     }
-
-    update({ draft: result.state, error: null });
+    update({ draft: result.state, result: null, error: null });
+    writeStoredDraft({
+      signature: draftSignature(current.config),
+      state: result.state,
+      result: null,
+    });
   }, []);
 
   const restart = useCallback(() => {
     const current = getSnapshot().draft;
+    const state = current ? restartDraft(current) : createDraftState(config);
+    const nextSignature = current
+      ? draftSignature(current.config)
+      : draftSignature(config);
 
     update({
-      draft: current ? restartDraft(current) : createDraftState(config),
-      signature: draftSignature(config),
+      draft: state,
+      signature: nextSignature,
+      result: null,
       error: null,
+    });
+    writeStoredDraft({
+      signature: nextSignature,
+      state,
+      result: null,
     });
   }, [config]);
 
@@ -241,6 +278,7 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       draft: activeDraft,
+      result: activeResult,
       error: arena.error,
       ready: arena.ready,
       config,
@@ -253,6 +291,7 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
     }),
     [
       activeDraft,
+      activeResult,
       arena.error,
       arena.ready,
       config,

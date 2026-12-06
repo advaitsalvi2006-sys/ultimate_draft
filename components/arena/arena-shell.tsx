@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { useDraftArena } from "@/components/draft/draft-arena-context";
 import { CharacterCard } from "@/components/arena/character-card";
 import { TeamPanel } from "@/components/arena/team-panel";
-import { ArrowGlyph, CheckGlyph } from "@/components/ui/glyphs";
+import { ArrowGlyph, CheckGlyph, TrophyGlyph } from "@/components/ui/glyphs";
 import { Eyebrow, Pill } from "@/components/ui/primitives";
 import { CHARACTER_CATEGORIES } from "@/lib/draft-config";
 import type { DraftPlayerId } from "@/lib/draft-engine";
@@ -317,14 +317,28 @@ export function ArenaShell() {
 
             <div className="space-y-5 lg:sticky lg:top-28">
               {draft.phase === "complete" && (
-                <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] px-5 py-4">
-                  <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-emerald-200">
-                    Draft complete
-                  </p>
-                  <p className="mt-1.5 text-sm text-white/65">
-                    Every role is filled. Restart for a rematch or head back to
-                    setup to change the rules.
-                  </p>
+                <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] px-5 py-5">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-300/10 text-emerald-200">
+                      <TrophyGlyph className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-emerald-200">
+                        Draft complete
+                      </p>
+                      <p className="mt-1.5 text-sm text-white/65">
+                        Both rosters are locked. Start the battle to score every
+                        role and declare the winner.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/results"
+                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-emerald-500 via-cyan-500 to-violet-500 px-6 text-xs font-bold tracking-[0.12em] text-white uppercase shadow-[0_16px_38px_-18px_rgba(52,211,153,0.8)] transition-all duration-300 hover:-translate-y-0.5 sm:w-auto"
+                  >
+                    Start the battle
+                    <ArrowGlyph className="h-4 w-4" />
+                  </Link>
                 </div>
               )}
 
