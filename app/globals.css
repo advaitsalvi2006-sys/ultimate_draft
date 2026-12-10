@@ -93,17 +93,6 @@
     }
   }
 
-  @keyframes draw {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 34px, 0) rotate(-6deg) scale(0.92);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   @keyframes breathe {
     0%,
     100% {
@@ -113,41 +102,59 @@
       opacity: 1;
     }
   }
-
-  @keyframes card-reveal {
-    0% {
-      opacity: 0;
-      transform: perspective(1400px) rotateY(-72deg) scale(0.88);
-      filter: blur(6px);
-    }
-    55% {
-      opacity: 1;
-      transform: perspective(1400px) rotateY(14deg) scale(1.03);
-      filter: blur(0);
-    }
-    100% {
-      opacity: 1;
-      transform: perspective(1400px) rotateY(0deg) scale(1);
-      filter: blur(0);
-    }
-  }
-
-  @keyframes seal-burst {
-    0% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.04);
-    }
-  }
 }
 
 @theme inline {
   --color-accent: var(--ud-accent);
   --color-accent-2: var(--ud-accent-2);
   --color-accent-ink: var(--ud-accent-ink);
+}
+
+@keyframes draw {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) rotate(-6deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-72deg) scale(0.88);
+    filter: blur(6px);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(14deg) scale(1.03);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes seal-burst {
+  0% {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+  }
+  90% {
+    opacity: 0;
+    visibility: visible;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.04);
+  }
 }
 
 @layer base {
@@ -238,6 +245,16 @@
   letter-spacing: -0.02em;
 }
 
+@layer components {
+  .character-card-reveal {
+    animation: card-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+  }
+
+  .character-card-seal {
+    animation: seal-burst 0.36s ease-in 0.72s both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -249,5 +266,18 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .character-card-reveal {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .character-card-seal {
+    animation: none !important;
+    opacity: 0;
+    visibility: hidden;
   }
 }

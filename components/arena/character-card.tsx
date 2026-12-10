@@ -85,10 +85,9 @@ export function CharacterCard({
   return (
     <div className="relative" key={character.id}>
       <article
-        className="@container relative overflow-hidden rounded-[1.75rem] border bg-linear-to-br from-white/[0.075] via-white/[0.02] to-white/[0.01] shadow-[0_40px_120px_-45px_rgba(0,0,0,0.95)]"
+        className="character-card-reveal @container relative overflow-hidden rounded-[1.75rem] border bg-linear-to-br from-white/[0.075] via-white/[0.02] to-white/[0.01] shadow-[0_40px_120px_-45px_rgba(0,0,0,0.95)]"
         style={{
           borderColor: `${accent}66`,
-          animation: "card-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both",
         }}
       >
         <div
@@ -164,10 +163,7 @@ export function CharacterCard({
         </div>
       </article>
 
-      <div
-        className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[1.75rem] border border-white/12 bg-linear-to-br from-white/[0.07] to-white/[0.015] p-8"
-        style={{ animation: "seal-burst 0.36s ease-in 0.06s both" }}
-      >
+      <div className="character-card-seal pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[1.75rem] border border-white/12 bg-linear-to-br from-white/[0.07] to-white/[0.015] p-8">
         <div className="pointer-events-none absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-white/12 to-transparent bg-[length:200%_100%]" />
         <div className="relative flex items-center gap-4">
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05]">
