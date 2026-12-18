@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { CloseGlyph, MenuGlyph } from "@/components/ui/glyphs";
@@ -11,10 +11,49 @@ import { NAV_LINKS } from "@/lib/modes";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const onHome = pathname === "/";
 
   const sectionHref = (href: string) => (onHome ? href : `/${href}`);
+
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }, []);
+
+  const handleMenuKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") {
+      return;
+    }
+
+    const menu = menuRef.current;
+    if (!menu) {
+      return;
+    }
+
+    const focusableElements = Array.from(
+      menu.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (!firstElement || !lastElement) {
+      return;
+    }
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -24,11 +63,49 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      firstMenuLinkRef.current?.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, closeMenu]);
 
   return (
     <header
@@ -120,8 +197,9 @@ export function SiteHeader() {
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => (open ? closeMenu() : setOpen(true))}
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -136,17 +214,25 @@ export function SiteHeader() {
       </nav>
 
       <div
+        ref={menuRef}
         id="mobile-nav"
-        className={`overflow-hidden border-t border-white/8 bg-void/95 backdrop-blur-xl transition-[max-height,opacity] duration-400 lg:hidden ${
-          open ? "max-h-[32rem] opacity-100" : "max-h-0 opacity-0"
+        aria-hidden={!open}
+        inert={!open}
+        onKeyDown={handleMenuKeyDown}
+        className={`border-t border-white/8 bg-void/95 backdrop-blur-xl transition-[max-height,opacity] duration-400 lg:hidden ${
+          open
+            ? "max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-contain opacity-100"
+            : "max-h-0 overflow-hidden opacity-0"
         }`}
       >
         <ul className="flex flex-col gap-1 px-5 py-5 sm:px-8">
-          {NAV_LINKS.map((link) => (
+          {NAV_LINKS.map((link, index) => (
             <li key={link.href}>
               <a
+                ref={index === 0 ? firstMenuLinkRef : undefined}
                 href={sectionHref(link.href)}
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
+                tabIndex={open ? 0 : -1}
                 className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
               >
                 {link.label}
@@ -156,7 +242,8 @@ export function SiteHeader() {
           <li>
             <Link
               href="/draft"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
+              tabIndex={open ? 0 : -1}
               className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               Draft Setup
@@ -165,7 +252,8 @@ export function SiteHeader() {
           <li>
             <Link
               href="/arena"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
+              tabIndex={open ? 0 : -1}
               className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               Draft Arena
@@ -181,7 +269,8 @@ export function SiteHeader() {
             </span>
             <Link
               href="/draft"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
+              tabIndex={open ? 0 : -1}
               className="rounded-xl bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-4 py-3 text-center text-sm font-bold tracking-[0.1em] text-white uppercase"
             >
               Play Now
