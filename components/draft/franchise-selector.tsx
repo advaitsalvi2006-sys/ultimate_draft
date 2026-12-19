@@ -1,25 +1,119 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
-import { CheckGlyph, CrosshairGlyph } from "@/components/ui/glyphs";
-import { Pill } from "@/components/ui/primitives";
+import { CheckGlyph, LayersGlyph } from "@/components/ui/glyphs";
 import {
   getFranchiseKindLabel,
   getFranchiseOptions,
-  getFranchiseStatusLabel,
   universeRequiresFranchise,
   type FranchiseOption,
 } from "@/lib/draft-franchise";
-import { UNIVERSE_MAP } from "@/lib/universes";
+import {
+  CHARACTER_CATEGORIES,
+  buildDraftConfig,
+  type TeamSize,
+} from "@/lib/draft-config";
+import { getDraftPoolPreview } from "@/lib/draft-pool-preview";
+import type { FranchiseReadinessStatus } from "@/lib/catalog/types";
+import { UNIVERSE_MAP, type Universe } from "@/lib/universes";
 
 const CARD_ACCENTS = [
-  { from: "#22d3ee", to: "#818cf8" },
-  { from: "#f472b6", to: "#a855f7" },
-  { from: "#f59e0b", to: "#ef4444" },
-  { from: "#34d399", to: "#22d3ee" },
-  { from: "#fb7185", to: "#f97316" },
-  { from: "#60a5fa", to: "#8b5cf6" },
+  { from: "#6d3df5", to: "#22d3ee" },
+  { from: "#f97316", to: "#facc15" },
+  { from: "#2563eb", to: "#7c4dff" },
+  { from: "#0d9488", to: "#22d3ee" },
+  { from: "#db2777", to: "#8b5cf6" },
+  { from: "#d97706", to: "#ef4444" },
+  { from: "#4f46e5", to: "#38bdf8" },
+  { from: "#059669", to: "#84cc16" },
 ] as const;
+
+const READINESS_DISPLAY: Record<
+  FranchiseReadinessStatus,
+  { label: string; badgeClass: string; dotClass: string }
+> = {
+  ready: {
+    label: "Draft ready",
+    badgeClass: "border-emerald-300/80 bg-emerald-50/95 text-emerald-900",
+    dotClass: "bg-emerald-500",
+  },
+  populated: {
+    label: "Partially populated",
+    badgeClass: "border-amber-300/80 bg-amber-50/95 text-amber-950",
+    dotClass: "bg-amber-500",
+  },
+  unpopulated: {
+    label: "Unpopulated",
+    badgeClass: "border-white/15 bg-[#081026]/70 text-white/65",
+    dotClass: "bg-white/40",
+  },
+};
+
+const STOP_WORDS = new Set(["the", "of", "and", "a", "an", "in", "x"]);
+
+function getMonogram(name: string): string {
+  const words = name
+    .split(/[^A-Za-z0-9]+/)
+    .map((word) => word.trim())
+    .filter((word) => /[A-Za-z]/.test(word));
+
+  if (words.length === 0) return "??";
+
+  const meaningful = words.filter(
+    (word) => !STOP_WORDS.has(word.toLowerCase()),
+  );
+  const source = meaningful.length > 0 ? meaningful : words;
+
+  if (source.length === 1) {
+    return source[0].slice(0, 2).toUpperCase();
+  }
+
+  if (source[0].toLowerCase() === source[1].toLowerCase()) {
+    return source[0].slice(0, 2).toUpperCase();
+  }
+
+  return `${source[0][0]}${source[1][0]}`.toUpperCase();
+}
+
+function getPatternStyle(index: number): CSSProperties {
+  if (index % 3 === 0) {
+    return {
+      backgroundImage:
+        "repeating-radial-gradient(circle at 86% 42%, transparent 0 13px, rgba(255,255,255,0.17) 13px 14px)",
+    };
+  }
+
+  if (index % 3 === 1) {
+    return {
+      backgroundImage:
+        "repeating-linear-gradient(115deg, transparent 0 16px, rgba(255,255,255,0.16) 16px 22px)",
+    };
+  }
+
+  return {
+    backgroundImage:
+      "radial-gradient(rgba(255,255,255,0.26) 1.5px, transparent 1.8px)",
+    backgroundSize: "14px 14px",
+  };
+}
+
+function getFranchiseSummary({
+  franchise,
+  readiness,
+  universeName,
+}: FranchiseOption & { universeName: string }): string {
+  if (readiness.status === "unpopulated") {
+    return "No canonical or runtime characters are attached yet.";
+  }
+
+  if (franchise.kind === "aggregate") {
+    return `Combines every populated ${universeName} franchise in one draft pool.`;
+  }
+
+  return `A scoped ${universeName} pool containing only ${franchise.name} characters.`;
+}
 
 export function FranchiseSelector({
   showErrors = false,
@@ -35,278 +129,540 @@ export function FranchiseSelector({
   const selected = options.find(
     (option) => option.franchise.id === setup.franchiseId,
   );
+  const selectableCount = options.filter((option) => option.selectable).length;
+  const emptyCount = options.length - selectableCount;
   const showMissingError = showErrors && !selected?.selectable;
+  const selectedPreview = selected?.selectable
+    ? getDraftPoolPreview(buildDraftConfig(setup))
+    : null;
+  const categoryLabel =
+    CHARACTER_CATEGORIES.find((item) => item.id === setup.category)?.label ??
+    "All";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.45fr_0.95fr]">
-      <div className="space-y-4">
-        {(showMissingError || errors.franchiseId) && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.06] px-5 py-4"
+    <section aria-labelledby="franchise-step-heading" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-display text-[0.66rem] font-bold uppercase tracking-[0.28em] text-brand-cyan-soft">
+            Step 02 · Franchise
+          </p>
+          <h2
+            id="franchise-step-heading"
+            className="mt-1.5 font-display text-2xl font-extrabold uppercase tracking-[0.03em] text-white sm:text-3xl"
           >
-            <p className="text-sm font-semibold text-rose-200">
-              {errors.franchiseId ??
-                `Pick an available ${universe.name} franchise before continuing.`}
-            </p>
-          </div>
-        )}
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {options.map((option, index) => {
-            const accent = CARD_ACCENTS[index % CARD_ACCENTS.length];
-            const isSelected = option.franchise.id === setup.franchiseId;
-
-            return (
-              <FranchiseCard
-                key={option.franchise.id}
-                option={option}
-                accent={accent}
-                selected={isSelected}
-                onSelect={() =>
-                  update({ franchiseId: option.franchise.id })
-                }
-              />
-            );
-          })}
+            Choose a franchise
+          </h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-emerald-100">
+            {selectableCount} selectable
+          </span>
+          <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-ink-muted">
+            {emptyCount} empty
+          </span>
         </div>
       </div>
 
-      <aside className="relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-b from-white/[0.05] to-transparent p-7 sm:p-8">
-        <div
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-[70px]"
-          style={{ background: universe.accent }}
-        />
-        <div className="relative flex items-center gap-2.5">
-          <Pill tone="cyan">{universe.name}</Pill>
-          <span className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-white/45">
-            Franchise scope
-          </span>
+      <div className="grid gap-6 lg:grid-cols-[1.55fr_0.85fr] lg:items-start">
+        <div className="space-y-4">
+          {(showMissingError || errors.franchiseId) && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.08] px-5 py-4"
+            >
+              <p className="text-sm font-semibold text-rose-200">
+                {errors.franchiseId ??
+                  `Pick an available ${universe.name} franchise before continuing.`}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-rose-100/65">
+                Unpopulated franchises stay locked because they have no
+                canonical characters to draft.
+              </p>
+            </div>
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {options.map((option, index) => {
+              const accent =
+                option.franchise.kind === "aggregate"
+                  ? { from: universe.accent, to: universe.accent2 }
+                  : CARD_ACCENTS[index % CARD_ACCENTS.length];
+              const isSelected = option.franchise.id === setup.franchiseId;
+
+              return (
+                <FranchiseCard
+                  key={option.franchise.id}
+                  option={option}
+                  accent={accent}
+                  index={index}
+                  selected={isSelected}
+                  universeName={universe.name}
+                  onSelect={() =>
+                    update({ franchiseId: option.franchise.id })
+                  }
+                />
+              );
+            })}
+          </div>
         </div>
 
-        {selected ? (
-          <>
-            <div className="relative mt-5 flex items-start justify-between gap-4">
-              <div>
-                <h3 className="font-display text-3xl font-extrabold uppercase tracking-[0.02em] text-white">
-                  {selected.franchise.name}
-                </h3>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/35">
-                  {getFranchiseKindLabel(selected.franchise.kind)}
-                </p>
-              </div>
-              <div
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/12"
-                style={{
-                  background: `${universe.accent}2e`,
-                  color: universe.accent2,
-                }}
-              >
-                {selected.franchise.kind === "aggregate" ? (
-                  <CrosshairGlyph className="h-7 w-7" />
-                ) : (
-                  <CheckGlyph className="h-6 w-6" />
-                )}
-              </div>
-            </div>
+        <FranchiseDetail
+          universe={universe}
+          selected={selected}
+          selectedPreview={selectedPreview}
+          selectableCount={selectableCount}
+          emptyCount={emptyCount}
+          teamSize={setup.teamSize}
+          categoryLabel={categoryLabel}
+        />
+      </div>
+    </section>
+  );
+}
 
-            <p className="relative mt-4 text-sm leading-relaxed text-white/55">
-              {selected.franchise.kind === "aggregate"
-                ? `Draft from every populated franchise across the ${universe.name} universe.`
-                : `Only characters tied to ${selected.franchise.name} enter the draft pool.`}
-            </p>
+function FranchiseArtwork({
+  option,
+  accent,
+  index,
+  universeName,
+}: {
+  option: FranchiseOption;
+  accent: { from: string; to: string };
+  index: number;
+  universeName: string;
+}) {
+  const { franchise, readiness, selectable } = option;
+  const monogram = getMonogram(franchise.name);
+  const display = READINESS_DISPLAY[readiness.status];
 
-            <div className="relative mt-7 space-y-3 border-t border-white/8 pt-6">
-              {[
-                {
-                  label: "Status",
-                  value: getFranchiseStatusLabel(selected.readiness.status),
-                },
-                {
-                  label: "Canonical characters",
-                  value: `${selected.readiness.canonicalCharacterCount}`,
-                },
-                {
-                  label: "Runtime characters",
-                  value: `${selected.readiness.runtimeCharacterCount}`,
-                },
-              ].map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-start justify-between gap-4 text-sm"
-                >
-                  <span className="text-white/35">{row.label}</span>
-                  <span className="text-right font-semibold text-white/75">
-                    {row.value}
-                  </span>
-                </div>
-              ))}
-            </div>
+  return (
+    <span
+      className={`relative block h-28 overflow-hidden rounded-[1.45rem] ${
+        selectable ? "" : "opacity-55"
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `radial-gradient(circle at 14% 20%, ${accent.from}dd 0%, transparent 46%), radial-gradient(circle at 88% 82%, ${accent.to}b8 0%, transparent 48%), linear-gradient(145deg, #0a1230 0%, #15214e 55%, #09162f 100%)`,
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={getPatternStyle(index)}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-[#060c24]/75 to-transparent"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-4 right-2 select-none font-display text-[5rem] font-black uppercase leading-none tracking-[-0.08em] text-white/[0.14]"
+      >
+        {monogram}
+      </span>
 
-            <p className="relative mt-5 text-xs leading-relaxed text-white/35">
-              Runtime characters can include synthetic variants. Canonical
-              counts only include canonical roster entries.
-            </p>
-          </>
+      <span
+        className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[0.5rem] font-bold uppercase tracking-[0.08em] backdrop-blur-md ${display.badgeClass}`}
+      >
+        <span className={`h-1.5 w-1.5 rounded-full ${display.dotClass}`} />
+        {display.label}
+      </span>
+
+      <span
+        className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/60 font-display text-xs font-extrabold tracking-[0.04em] text-white shadow-[0_12px_26px_-16px_rgba(0,0,0,0.85)]"
+        style={{
+          background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`,
+        }}
+      >
+        {franchise.kind === "aggregate" ? (
+          <LayersGlyph className="h-5 w-5" />
         ) : (
-          <>
-            <h3 className="relative mt-5 font-display text-3xl font-extrabold uppercase tracking-[0.02em] text-white">
-              Choose a franchise
-            </h3>
-            <p className="relative mt-4 text-sm leading-relaxed text-white/55">
-              Every {universe.name} draft starts from a single franchise or the
-              full universe union. Pick one available card to unlock the next
-              step.
-            </p>
-            <p className="relative mt-5 rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-4 py-3 text-xs leading-relaxed text-white/40">
-              Canonical counts stay separate from runtime totals. Unpopulated
-              franchises stay locked until characters are added.
-            </p>
-          </>
+          <span aria-hidden="true">{monogram}</span>
         )}
-      </aside>
-    </div>
+      </span>
+
+      <span className="sr-only">{universeName} franchise</span>
+    </span>
   );
 }
 
 function FranchiseCard({
   option,
   accent,
+  index,
   selected,
+  universeName,
   onSelect,
 }: {
   option: FranchiseOption;
   accent: { from: string; to: string };
+  index: number;
   selected: boolean;
+  universeName: string;
   onSelect: () => void;
 }) {
   const { franchise, readiness, selectable } = option;
-  const statusLabel = getFranchiseStatusLabel(readiness.status);
+  const display = READINESS_DISPLAY[readiness.status];
   const kindLabel = getFranchiseKindLabel(franchise.kind);
+  const summary = getFranchiseSummary({ ...option, universeName });
 
   return (
-    <button
-      type="button"
-      disabled={!selectable}
-      aria-pressed={selected}
-      aria-label={`${franchise.name}, ${kindLabel}, ${statusLabel}. Canonical characters: ${readiness.canonicalCharacterCount}. Runtime characters: ${readiness.runtimeCharacterCount}.`}
-      onClick={onSelect}
-      className={`group relative overflow-hidden rounded-3xl border p-6 text-left transition-all duration-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
-        !selectable
-          ? "cursor-not-allowed border-white/8 bg-white/[0.015] opacity-60"
-          : selected
-            ? "-translate-y-1 bg-white/[0.07]"
-            : "border-white/10 bg-white/[0.03] hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.06]"
-      }`}
-      style={
+    <article
+      className={`group relative rounded-[1.75rem] transition-all duration-500 focus-within:ring-4 focus-within:ring-cyan-300/85 focus-within:ring-offset-4 focus-within:ring-offset-[#0a1128] ${
         selected
-          ? {
-              borderColor: `${accent.from}aa`,
-              boxShadow: `0 26px 60px -30px ${accent.from}, inset 0 0 0 1px ${accent.from}24`,
-            }
-          : undefined
-      }
+          ? "surface-bright -translate-y-1 ring-2 ring-brand-violet/80 shadow-[0_32px_80px_-34px_rgba(124,77,255,0.9),0_18px_44px_-30px_rgba(3,8,31,0.7)]"
+          : selectable
+            ? "surface-bright hover:-translate-y-1 hover:ring-2 hover:ring-cyan-300/60 hover:shadow-[0_30px_70px_-32px_rgba(61,125,255,0.7)]"
+            : "border border-white/10 bg-white/[0.025] shadow-[0_20px_50px_-36px_rgba(2,7,24,0.9)]"
+      }`}
     >
-      <span
-        className={`pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full blur-[55px] transition-opacity duration-500 ${
-          !selectable
-            ? "opacity-0"
-            : selected
-              ? "opacity-90"
-              : "opacity-0 group-hover:opacity-70"
+      <button
+        type="button"
+        disabled={!selectable}
+        aria-pressed={selected}
+        aria-label={`${franchise.name}, ${kindLabel}, ${display.label}. Canonical characters: ${readiness.canonicalCharacterCount}. Runtime characters: ${readiness.runtimeCharacterCount}. ${
+          selectable
+            ? summary
+            : "Empty pool. This franchise cannot be selected until characters are added."
         }`}
-        style={{
-          background: `linear-gradient(135deg, ${accent.from}, ${accent.to})`,
-        }}
-      />
-
-      {selected && (
-        <span
-          className="pointer-events-none absolute inset-x-0 top-0 h-px"
-          style={{
-            background: `linear-gradient(90deg, transparent, ${accent.to}, transparent)`,
-          }}
+        title={
+          selectable
+            ? undefined
+            : `${franchise.name} has no draftable characters yet.`
+        }
+        onClick={onSelect}
+        className={`relative flex h-full w-full flex-col overflow-hidden rounded-[1.75rem] p-2.5 text-left focus-visible:outline-none ${
+          selectable ? "cursor-pointer" : "cursor-not-allowed"
+        }`}
+      >
+        <FranchiseArtwork
+          option={option}
+          accent={accent}
+          index={index}
+          universeName={universeName}
         />
-      )}
 
-      <span className="relative flex items-start justify-between gap-3">
-        <span
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-transform duration-400 group-hover:scale-110"
-          style={{
-            background: selectable
-              ? `linear-gradient(140deg, ${accent.from}36, ${accent.to}1f)`
-              : "rgba(255,255,255,0.03)",
-            borderColor: selectable ? `${accent.from}55` : "rgba(255,255,255,0.08)",
-            color: selectable ? accent.to : "rgba(255,255,255,0.3)",
-          }}
-        >
-          {franchise.kind === "aggregate" ? (
-            <CrosshairGlyph className="h-5 w-5" />
-          ) : (
-            <CheckGlyph className="h-5 w-5" />
-          )}
-        </span>
-
-        <span className="flex flex-col items-end gap-1.5">
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.14em] ${
-              readiness.status === "unpopulated"
-                ? "border-white/10 bg-white/[0.03] text-white/35"
-                : readiness.status === "ready"
-                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                  : "border-cyan-300/30 bg-cyan-300/10 text-cyan-200"
-            }`}
-          >
-            {statusLabel}
+        <span className="flex flex-1 flex-col px-2 pb-1 pt-3.5">
+          <span className="flex items-start justify-between gap-2">
+            <span
+              className={`block text-[0.56rem] font-bold uppercase tracking-[0.14em] ${
+                selectable ? "text-[#5b36d6]" : "text-white/35"
+              }`}
+            >
+              {kindLabel}
+            </span>
+            {selected && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#5b36d6]/20 bg-[#5b36d6]/10 px-2 py-1 text-[0.55rem] font-bold uppercase tracking-[0.12em] text-[#4b29c9]">
+                <CheckGlyph className="h-3 w-3" />
+                Selected
+              </span>
+            )}
           </span>
 
-          {selected && (
+          <span
+            className={`mt-1 block font-display text-[1.3rem] font-extrabold uppercase leading-[1.08] tracking-[0.03em] ${
+              selectable ? "text-ink-on-bright" : "text-white/60"
+            }`}
+          >
+            {franchise.name}
+          </span>
+
+          <span
+            className={`mt-1.5 block text-xs leading-relaxed ${
+              selectable ? "text-ink-on-bright/65" : "text-white/40"
+            }`}
+          >
+            {summary}
+          </span>
+
+          <span className="mt-auto grid grid-cols-2 gap-2 pt-4">
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.14em] text-white"
-              style={{ background: `${accent.from}33`, border: `1px solid ${accent.from}88` }}
+              className={`rounded-xl border px-2.5 py-2 ${
+                selectable
+                  ? "border-ink-on-bright/10 bg-white/65"
+                  : "border-white/8 bg-white/[0.03]"
+              }`}
             >
-              <CheckGlyph className="h-3 w-3" />
-              Selected
+              <span
+                className={`block font-display text-[0.52rem] font-bold uppercase tracking-[0.13em] ${
+                  selectable ? "text-ink-on-bright/50" : "text-white/35"
+                }`}
+              >
+                Canonical
+              </span>
+              <span
+                className={`mt-0.5 block font-display text-lg font-extrabold leading-none ${
+                  selectable ? "text-ink-on-bright" : "text-white/55"
+                }`}
+              >
+                {readiness.canonicalCharacterCount}
+              </span>
+            </span>
+            <span
+              className={`rounded-xl border px-2.5 py-2 ${
+                selectable
+                  ? "border-ink-on-bright/10 bg-white/65"
+                  : "border-white/8 bg-white/[0.03]"
+              }`}
+            >
+              <span
+                className={`block font-display text-[0.52rem] font-bold uppercase tracking-[0.13em] ${
+                  selectable ? "text-ink-on-bright/50" : "text-white/35"
+                }`}
+              >
+                Runtime
+              </span>
+              <span
+                className={`mt-0.5 block font-display text-lg font-extrabold leading-none ${
+                  selectable ? "text-ink-on-bright" : "text-white/55"
+                }`}
+              >
+                {readiness.runtimeCharacterCount}
+              </span>
+            </span>
+          </span>
+
+          {!selectable && (
+            <span className="mt-3 block border-t border-white/8 pt-2.5 text-[0.68rem] leading-relaxed text-white/35">
+              Empty pool. Locked until canonical characters are added.
             </span>
           )}
         </span>
-      </span>
+      </button>
+    </article>
+  );
+}
 
-      <span className="relative mt-5 block">
-        <span className="block font-display text-xl font-extrabold uppercase tracking-[0.04em] text-white">
-          {franchise.name}
-        </span>
-        <span className="mt-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-white/35">
-          {kindLabel}
-        </span>
-      </span>
+function FranchiseDetail({
+  universe,
+  selected,
+  selectedPreview,
+  selectableCount,
+  emptyCount,
+  teamSize,
+  categoryLabel,
+}: {
+  universe: Universe;
+  selected: FranchiseOption | undefined;
+  selectedPreview: ReturnType<typeof getDraftPoolPreview> | null;
+  selectableCount: number;
+  emptyCount: number;
+  teamSize: TeamSize;
+  categoryLabel: string;
+}) {
+  const display = selected
+    ? READINESS_DISPLAY[selected.readiness.status]
+    : undefined;
+  const poolReady = selectedPreview !== null && selectedPreview.isSufficient;
+  const hasPreview = selected !== undefined && selectedPreview !== null;
 
-      <span className="relative mt-5 grid grid-cols-2 gap-2">
-        <span className="rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2.5">
-          <span className="block font-display text-[0.55rem] font-bold uppercase tracking-[0.16em] text-white/35">
-            Canonical
-          </span>
-          <span className="mt-1 block font-display text-lg font-extrabold text-white/80">
-            {readiness.canonicalCharacterCount}
-          </span>
-        </span>
-        <span className="rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2.5">
-          <span className="block font-display text-[0.55rem] font-bold uppercase tracking-[0.16em] text-white/35">
-            Runtime
-          </span>
-          <span className="mt-1 block font-display text-lg font-extrabold text-white/80">
-            {readiness.runtimeCharacterCount}
-          </span>
-        </span>
-      </span>
+  return (
+    <aside
+      aria-label={
+        selected
+          ? `Selected franchise: ${selected.franchise.name}`
+          : "Franchise selection status"
+      }
+      className="surface-bright relative overflow-hidden rounded-[2rem] p-6 sm:p-7 lg:sticky lg:top-24"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-25"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(18,23,51,0.22) 1px, transparent 1.3px)",
+          backgroundSize: "16px 16px",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full blur-[62px]"
+        style={{ background: `${universe.accent}35` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-20 -left-14 h-48 w-48 rounded-full blur-[62px]"
+        style={{ background: `${universe.accent2}2b` }}
+      />
 
-      <span className="relative mt-4 block border-t border-white/8 pt-3 text-xs leading-relaxed text-white/40">
-        {selectable
-          ? readiness.status === "ready"
-            ? "Meets canonical roster readiness checks."
-            : "Populated roster available for drafting."
-          : "Not available yet. No canonical characters are attached to this franchise."}
-      </span>
-    </button>
+      <div className="relative flex flex-wrap items-center gap-2">
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.14em]"
+          style={{
+            borderColor: `${universe.accent}55`,
+            background: `${universe.accent}16`,
+            color: universe.id === "cartoons" ? "#8a4b00" : universe.accent,
+          }}
+        >
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ background: universe.accent }}
+          />
+          {universe.name}
+        </span>
+        <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.22em] text-ink-on-bright/45">
+          Franchise scope
+        </span>
+      </div>
+
+      {selected && display ? (
+        <>
+          <div className="relative mt-5 flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="font-display text-3xl font-extrabold uppercase leading-none tracking-[0.02em] text-ink-on-bright">
+                {selected.franchise.name}
+              </h3>
+              <p className="mt-2 text-[0.66rem] font-bold uppercase tracking-[0.14em] text-ink-on-bright/45">
+                {getFranchiseKindLabel(selected.franchise.kind)}
+              </p>
+            </div>
+            <span
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/60 font-display text-sm font-extrabold text-white shadow-[0_18px_38px_-20px_rgba(18,23,51,0.85)]"
+              style={{
+                background: `linear-gradient(135deg, ${universe.accent}, ${universe.accent2})`,
+              }}
+            >
+              {selected.franchise.kind === "aggregate" ? (
+                <LayersGlyph className="h-7 w-7" />
+              ) : (
+                <span aria-hidden="true">
+                  {getMonogram(selected.franchise.name)}
+                </span>
+              )}
+            </span>
+          </div>
+
+          <div className="relative mt-4 flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.12em] ${display.badgeClass}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${display.dotClass}`} />
+              {display.label}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-700/15 bg-cyan-50/85 px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.12em] text-cyan-900">
+              <CheckGlyph className="h-3 w-3" />
+              1 franchise selected
+            </span>
+          </div>
+
+          <p
+            className="relative mt-4 text-sm leading-relaxed text-ink-on-bright/70"
+          >
+            {getFranchiseSummary({
+              ...selected,
+              universeName: universe.name,
+            })}
+          </p>
+
+          <div className="relative mt-5 space-y-2.5 border-t border-ink-on-bright/10 pt-5">
+            {[
+              {
+                label: "Canonical characters",
+                value: `${selected.readiness.canonicalCharacterCount}`,
+              },
+              {
+                label: "Runtime characters",
+                value: `${selected.readiness.runtimeCharacterCount}`,
+              },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="flex items-start justify-between gap-4 text-sm"
+              >
+                <span className="text-ink-on-bright/50">{row.label}</span>
+                <span className="text-right font-semibold text-ink-on-bright">
+                  {row.value}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {hasPreview && selectedPreview && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`relative mt-5 rounded-2xl border px-4 py-3.5 ${
+                poolReady
+                  ? "border-emerald-600/20 bg-emerald-50/85"
+                  : "border-amber-500/25 bg-amber-50/85"
+              }`}
+            >
+              <p
+                className={`font-display text-[0.6rem] font-bold uppercase tracking-[0.2em] ${
+                  poolReady ? "text-emerald-800" : "text-amber-900"
+                }`}
+              >
+                {poolReady
+                  ? "Fits this setup"
+                  : `Short by ${selectedPreview.shortfall} for this setup`}
+              </p>
+              <p
+                className={`mt-1.5 text-xs leading-relaxed ${
+                  poolReady ? "text-emerald-950/70" : "text-amber-950/75"
+                }`}
+              >
+                {poolReady
+                  ? `${selectedPreview.runtimeCharacterCount} eligible runtime characters cover the ${selectedPreview.requiredCharacterCount} picks required at ${teamSize} per player.`
+                  : `${selectedPreview.runtimeCharacterCount} eligible runtime characters match ${categoryLabel}; this ${teamSize}-per-player setup needs ${selectedPreview.requiredCharacterCount} picks. Choose a larger pool or adjust team size and category in Rules.`}
+              </p>
+            </div>
+          )}
+
+          <p className="relative mt-4 text-[0.66rem] leading-relaxed text-ink-on-bright/50">
+            Runtime characters include synthetic variants built from canonical
+            entries. Canonical counts include only original roster entries.
+          </p>
+        </>
+      ) : (
+        <>
+          <h3 className="relative mt-5 font-display text-3xl font-extrabold uppercase leading-none tracking-[0.02em] text-ink-on-bright">
+            Choose a franchise
+          </h3>
+          <p className="relative mt-4 text-sm leading-relaxed text-ink-on-bright/70">
+            Every {universe.name} draft starts from one franchise or the full
+            universe union. Pick any available card to unlock the next step.
+          </p>
+
+          <div className="relative mt-5 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl border border-emerald-600/15 bg-emerald-50/80 px-3 py-3">
+              <p className="font-display text-[0.54rem] font-bold uppercase tracking-[0.16em] text-emerald-800/70">
+                Selectable
+              </p>
+              <p className="mt-1 font-display text-2xl font-extrabold leading-none text-emerald-900">
+                {selectableCount}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-ink-on-bright/10 bg-white/65 px-3 py-3">
+              <p className="font-display text-[0.54rem] font-bold uppercase tracking-[0.16em] text-ink-on-bright/45">
+                Empty
+              </p>
+              <p className="mt-1 font-display text-2xl font-extrabold leading-none text-ink-on-bright/70">
+                {emptyCount}
+              </p>
+            </div>
+          </div>
+
+          {selectableCount === 0 ? (
+            <p
+              role="alert"
+              className="relative mt-5 rounded-2xl border border-rose-500/25 bg-rose-50/85 px-4 py-3.5 text-xs leading-relaxed text-rose-950/75"
+            >
+              No {universe.name} franchises have draftable characters yet.
+              Choose a different universe to start a valid draft.
+            </p>
+          ) : (
+            <p className="relative mt-5 rounded-2xl border border-dashed border-ink-on-bright/15 bg-white/45 px-4 py-3.5 text-xs leading-relaxed text-ink-on-bright/55">
+              Partially populated franchises can be selected. The pool preview
+              will tell you whether the current team size and category filter
+              have enough runtime characters. Unpopulated franchises stay
+              locked until characters are added.
+            </p>
+          )}
+        </>
+      )}
+    </aside>
   );
 }

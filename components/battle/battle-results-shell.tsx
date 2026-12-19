@@ -359,14 +359,14 @@ export function BattleResultsShell() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/arena"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-7 text-sm font-bold uppercase tracking-[0.08em] text-white"
+              className="button-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-bold uppercase tracking-[0.08em] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
             >
               Open the arena
               <ArrowGlyph className="h-4 w-4" />
             </Link>
             <Link
               href="/"
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/14 bg-white/[0.045] px-7 text-sm font-bold uppercase tracking-[0.08em] text-white"
+              className="button-secondary inline-flex min-h-12 items-center justify-center rounded-full px-7 text-sm font-bold uppercase tracking-[0.08em] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-[1.03]"
             >
               Return home
             </Link>
@@ -419,7 +419,7 @@ export function BattleResultsShell() {
           </p>
           <Link
             href="/arena"
-            className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/14 bg-white/[0.045] px-7 text-sm font-bold uppercase tracking-[0.08em] text-white"
+            className="button-secondary mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-bold uppercase tracking-[0.08em] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-[1.03]"
           >
             Return to the arena
             <ArrowGlyph className="h-4 w-4" />
@@ -442,7 +442,7 @@ export function BattleResultsShell() {
           </p>
           <Link
             href="/arena"
-            className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/14 bg-white/[0.045] px-7 text-sm font-bold uppercase tracking-[0.08em] text-white"
+            className="button-secondary mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-bold uppercase tracking-[0.08em] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-[1.03]"
           >
             Finish the draft
             <ArrowGlyph className="h-4 w-4" />
@@ -552,7 +552,7 @@ export function BattleResultsShell() {
           </Button>
           <Link
             href="/"
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/14 bg-white/[0.045] px-7 text-sm font-bold tracking-[0.08em] text-white uppercase backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-white/[0.08]"
+            className="button-secondary inline-flex min-h-12 items-center justify-center rounded-full px-7 text-sm font-bold tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-[1.03]"
           >
             Return to homepage
           </Link>

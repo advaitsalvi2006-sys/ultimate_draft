@@ -36,6 +36,29 @@ export function SetupReview() {
     !franchiseReady ||
     Object.keys(errors).length > 0 ||
     !preview.isSufficient;
+  const poolIssue = !preview.isSufficient
+    ? preview.runtimeCharacterCount === 0
+      ? "Empty pool"
+      : `Pool short by ${preview.shortfall}`
+    : null;
+  const statusLabel = !franchiseReady
+    ? "Pick a franchise"
+    : Object.keys(errors).length > 0
+      ? "Needs attention"
+      : poolIssue
+        ? poolIssue
+        : "Ready";
+  const blockedActionLabel = !franchiseReady
+    ? "Select a franchise to continue"
+    : Object.keys(errors).length > 0
+      ? "Fix setup errors to continue"
+      : preview.runtimeCharacterCount === 0
+        ? "Empty pool — adjust rules to continue"
+        : poolIssue
+          ? `Add ${preview.shortfall} eligible character${
+              preview.shortfall === 1 ? "" : "s"
+            } to continue`
+          : "Resolve setup to enter";
 
   const rows = [
     {
@@ -131,7 +154,7 @@ export function SetupReview() {
               Draft summary
             </h3>
             <Pill tone={hasErrors ? "amber" : "live"}>
-              {hasErrors ? "Needs attention" : "Ready"}
+              {statusLabel}
             </Pill>
           </div>
 
@@ -157,9 +180,11 @@ export function SetupReview() {
 
         <PoolPreview />
 
-        {(Object.keys(errors).length > 0 || !franchiseReady) && (
+        {(Object.keys(errors).length > 0 ||
+          !franchiseReady ||
+          !preview.isSufficient) && (
           <div className="rounded-3xl border border-rose-400/25 bg-rose-500/[0.06] p-6">
-            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-rose-200/90 uppercase">
+            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-rose-200/90">
               Fix before the draft
             </p>
             <ul className="mt-4 space-y-2.5">
@@ -169,6 +194,18 @@ export function SetupReview() {
                   <span className="text-sm text-white/70">
                     Pick an available {universe.name} franchise before entering
                     the arena.
+                  </span>
+                </li>
+              )}
+              {franchiseReady && !preview.isSufficient && (
+                <li className="flex items-start gap-3">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
+                  <span className="text-sm text-white/70">
+                    {preview.runtimeCharacterCount === 0
+                      ? "The selected scope and category filters leave no eligible runtime characters. Adjust category or team size in Rules."
+                      : `The pool is short by ${preview.shortfall} eligible runtime character${
+                          preview.shortfall === 1 ? "" : "s"
+                        } for ${preview.requiredCharacterCount} required picks. Pick a larger pool, change category, or reduce team size.`}
                   </span>
                 </li>
               )}
@@ -192,7 +229,7 @@ export function SetupReview() {
             <button
               type="button"
               onClick={copyPayload}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-cyan-300/40 hover:text-white"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/12 px-4 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-cyan-300/40 hover:text-white"
             >
               {copied && <CheckGlyph className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy"}
@@ -224,16 +261,16 @@ export function SetupReview() {
             {hasErrors ? (
               <span
                 aria-disabled="true"
-                className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-7 text-sm font-bold uppercase tracking-[0.1em] text-amber-100/70"
+                className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-5 text-center text-xs font-bold uppercase leading-relaxed tracking-[0.08em] text-amber-100/70 sm:px-7 sm:text-sm"
               >
-                Resolve setup to enter
+                {blockedActionLabel}
               </span>
             ) : (
               <Link
                 href="/arena"
-                className="group relative mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-7 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
+                className="button-primary group relative mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-7 text-sm font-bold tracking-[0.1em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
               >
-                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                 <span className="relative z-10">Enter the Draft Arena</span>
                 <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>

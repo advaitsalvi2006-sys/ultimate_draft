@@ -111,8 +111,8 @@ export function SiteHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-white/8 bg-void/80 backdrop-blur-xl"
-          : "border-b border-transparent"
+          ? "border-b border-white/12 bg-[#0a1128]/90 shadow-card backdrop-blur-2xl"
+          : "border-b border-transparent bg-linear-to-b from-[#0a1128]/60 to-transparent"
       }`}
     >
       <nav
@@ -132,25 +132,25 @@ export function SiteHeader() {
             <li key={link.href}>
               <a
                 href={sectionHref(link.href)}
-                className="group relative rounded-full px-4 py-2 text-sm font-medium text-white/65 transition-colors duration-200 hover:text-white"
+                className="group relative rounded-full px-4 py-2 text-sm font-semibold text-ink-muted transition-colors duration-200 hover:text-white"
               >
                 {link.label}
-                <span className="absolute inset-x-4 -bottom-0.5 h-px origin-left scale-x-0 bg-linear-to-r from-violet-400 to-cyan-300 transition-transform duration-300 group-hover:scale-x-100" />
+                <span className="absolute inset-x-4 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-linear-to-r from-brand-violet via-brand-blue to-brand-cyan transition-transform duration-300 group-hover:scale-x-100" />
               </a>
             </li>
           ))}
           <li>
             <Link
               href="/draft"
-              className={`group relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+              className={`group relative rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
                 pathname === "/draft"
                   ? "text-white"
-                  : "text-white/65 hover:text-white"
+                  : "text-ink-muted hover:text-white"
               }`}
             >
               Draft Setup
               <span
-                className={`absolute inset-x-4 -bottom-0.5 h-px origin-left bg-linear-to-r from-violet-400 to-cyan-300 transition-transform duration-300 ${
+                className={`absolute inset-x-4 -bottom-0.5 h-0.5 origin-left rounded-full bg-linear-to-r from-brand-violet via-brand-blue to-brand-cyan transition-transform duration-300 ${
                   pathname === "/draft"
                     ? "scale-x-100"
                     : "scale-x-0 group-hover:scale-x-100"
@@ -161,15 +161,15 @@ export function SiteHeader() {
           <li>
             <Link
               href="/arena"
-              className={`group relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+              className={`group relative rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
                 pathname === "/arena"
                   ? "text-white"
-                  : "text-white/65 hover:text-white"
+                  : "text-ink-muted hover:text-white"
               }`}
             >
               Draft Arena
               <span
-                className={`absolute inset-x-4 -bottom-0.5 h-px origin-left bg-linear-to-r from-violet-400 to-cyan-300 transition-transform duration-300 ${
+                className={`absolute inset-x-4 -bottom-0.5 h-0.5 origin-left rounded-full bg-linear-to-r from-brand-violet via-brand-blue to-brand-cyan transition-transform duration-300 ${
                   pathname === "/arena"
                     ? "scale-x-100"
                     : "scale-x-0 group-hover:scale-x-100"
@@ -183,15 +183,15 @@ export function SiteHeader() {
           <span
             aria-disabled="true"
             title="Sign in is coming soon"
-            className="rounded-full border border-white/10 px-5 py-2.5 text-sm font-semibold text-white/30"
+            className="rounded-full border border-white/16 bg-white/[0.055] px-5 py-2.5 text-sm font-semibold text-ink-faint"
           >
             Sign In · Soon
           </span>
           <Link
             href="/draft"
-            className="group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-6 text-sm font-bold tracking-[0.08em] text-white uppercase shadow-[0_12px_34px_-14px_rgba(139,92,246,0.9)] transition-all duration-300 hover:-translate-y-0.5"
+            className="button-primary group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full px-6 text-sm font-bold tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
           >
-            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             <span className="relative z-10">Play Now</span>
           </Link>
         </div>
@@ -203,7 +203,7 @@ export function SiteHeader() {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/12 bg-white/[0.05] text-white transition-colors hover:bg-white/[0.1] lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/18 bg-white/[0.08] text-white transition-colors hover:bg-white/[0.15] lg:hidden"
         >
           {open ? (
             <CloseGlyph className="h-5 w-5" />
@@ -219,7 +219,7 @@ export function SiteHeader() {
         aria-hidden={!open}
         inert={!open}
         onKeyDown={handleMenuKeyDown}
-        className={`border-t border-white/8 bg-void/95 backdrop-blur-xl transition-[max-height,opacity] duration-400 lg:hidden ${
+        className={`border-t border-white/12 bg-[#0a1128]/98 shadow-card backdrop-blur-2xl transition-[max-height,opacity] duration-400 lg:hidden ${
           open
             ? "max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-contain opacity-100"
             : "max-h-0 overflow-hidden opacity-0"
@@ -233,7 +233,7 @@ export function SiteHeader() {
                 href={sectionHref(link.href)}
                 onClick={closeMenu}
                 tabIndex={open ? 0 : -1}
-                className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
+                className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-ink-muted uppercase transition-colors hover:bg-white/10 hover:text-white"
               >
                 {link.label}
               </a>
@@ -244,7 +244,7 @@ export function SiteHeader() {
               href="/draft"
               onClick={closeMenu}
               tabIndex={open ? 0 : -1}
-              className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
+              className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-ink-muted uppercase transition-colors hover:bg-white/10 hover:text-white"
             >
               Draft Setup
             </Link>
@@ -254,16 +254,16 @@ export function SiteHeader() {
               href="/arena"
               onClick={closeMenu}
               tabIndex={open ? 0 : -1}
-              className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-white/75 uppercase transition-colors hover:bg-white/[0.05] hover:text-white"
+              className="block rounded-xl px-4 py-3 font-display text-lg font-bold tracking-[0.12em] text-ink-muted uppercase transition-colors hover:bg-white/10 hover:text-white"
             >
               Draft Arena
             </Link>
           </li>
-          <li className="mt-3 flex flex-col gap-2 border-t border-white/8 pt-4">
+          <li className="mt-3 flex flex-col gap-2 border-t border-white/12 pt-4">
             <span
               aria-disabled="true"
               title="Sign in is coming soon"
-              className="rounded-xl border border-white/10 px-4 py-3 text-center text-sm font-semibold text-white/30"
+              className="rounded-xl border border-white/16 bg-white/[0.05] px-4 py-3 text-center text-sm font-semibold text-ink-faint"
             >
               Sign In · Soon
             </span>
@@ -271,7 +271,7 @@ export function SiteHeader() {
               href="/draft"
               onClick={closeMenu}
               tabIndex={open ? 0 : -1}
-              className="rounded-xl bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-4 py-3 text-center text-sm font-bold tracking-[0.1em] text-white uppercase"
+              className="button-primary rounded-xl px-4 py-3 text-center text-sm font-bold tracking-[0.1em] uppercase transition-all duration-300 active:scale-[0.99]"
             >
               Play Now
             </Link>

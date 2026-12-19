@@ -44,67 +44,85 @@ const STAGES = [
 
 export function Roadmap() {
   return (
-    <section id="roadmap" className="relative py-24 sm:py-28">
+    <section id="roadmap" className="relative overflow-hidden py-12 sm:py-16 lg:py-20">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-72 -translate-y-1/2 bg-brand-violet/12 blur-[120px]" />
+
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-          <div>
-            <Eyebrow>Where we are</Eyebrow>
-            <h2 className="mt-6 font-display text-[clamp(2.4rem,6vw,4rem)] font-extrabold uppercase leading-[0.92]">
-              <span className="block text-white">The core loop</span>
-              <span className="gradient-text block">is live</span>
-            </h2>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-white/55">
-              Setup, drafting, role building, battle calculation, results and CPU
-              opponents are now working together. Multiplayer competition remains
-              the next major milestone.
-            </p>
+        <div className="surface-bright relative overflow-hidden rounded-[2.25rem] px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-35"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(18,23,51,0.12) 1px, transparent 1.3px)",
+              backgroundSize: "18px 18px",
+            }}
+          />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-violet/15 blur-[80px]" />
+          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-brand-cyan/20 blur-[85px]" />
+          <div className="pointer-events-none absolute -top-16 right-1/4 h-48 w-48 rounded-full bg-brand-amber/25 blur-[70px]" />
+          <div className="pointer-events-none absolute right-8 top-8 h-36 w-36 rounded-full border border-ink-on-bright/10" />
+          <div className="pointer-events-none absolute right-16 top-16 h-20 w-20 rounded-full border border-ink-on-bright/10" />
 
-            <Link
-              href="/draft"
-              className="group mt-9 inline-flex min-h-13 items-center gap-2.5 rounded-full border border-white/14 bg-white/[0.045] px-7 text-sm font-bold tracking-[0.1em] text-white uppercase backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-white/[0.09]"
-            >
-              Start a draft
-              <ArrowGlyph className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </div>
+          <div className="relative grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+            <div>
+              <Eyebrow tone="light">Where we are</Eyebrow>
+              <h2 className="mt-6 font-display text-[clamp(2.4rem,6vw,4rem)] font-extrabold uppercase leading-[0.92] text-ink-on-bright">
+                <span className="block">The core loop</span>
+                <span className="block text-[#5b36d6]">is live</span>
+              </h2>
+              <p className="mt-6 max-w-md text-base leading-relaxed text-ink-on-bright/70">
+                Setup, drafting, role building, battle calculation, results and CPU
+                opponents are now working together. Multiplayer competition remains
+                the next major milestone.
+              </p>
 
-          <ol className="relative space-y-3 border-l border-white/10 pl-6 sm:pl-8">
-            {STAGES.map((item) => (
-              <li key={item.stage} className="relative">
-                <span
-                  className={`absolute top-5 -left-[1.85rem] h-2.5 w-2.5 rounded-full sm:-left-[2.35rem] ${
-                    item.done
-                      ? "bg-cyan-300 shadow-[0_0_14px_rgba(103,232,249,0.9)]"
-                      : "bg-amber-300/60"
-                  }`}
-                />
+              <Link
+                href="/draft"
+                className="button-primary group mt-8 inline-flex min-h-14 items-center gap-2.5 rounded-full px-8 text-sm font-bold tracking-[0.1em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
+              >
+                Start a draft
+                <ArrowGlyph className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            </div>
 
-                <div
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-4 transition-colors duration-300 ${
-                    item.done
-                      ? "border-cyan-300/20 bg-cyan-300/[0.045]"
-                      : "border-amber-300/15 bg-amber-300/[0.025]"
-                  }`}
-                >
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-display text-[0.68rem] font-bold tracking-[0.24em] text-white/35 uppercase">
-                      {item.stage}
-                    </span>
-                    <span className="text-sm font-semibold text-white/85 sm:text-base">
-                      {item.title}
-                    </span>
-                  </div>
+            <ol className="relative space-y-3 border-l border-ink-on-bright/15 pl-6 sm:pl-8">
+              {STAGES.map((item) => (
+                <li key={item.stage} className="relative">
                   <span
-                    className={`font-display text-[0.62rem] font-bold tracking-[0.2em] uppercase ${
-                      item.done ? "text-cyan-300" : "text-amber-200/70"
+                    className={`absolute top-5 -left-[1.85rem] h-2.5 w-2.5 rounded-full sm:-left-[2.35rem] ${
+                      item.done
+                        ? "bg-[#0891b2] shadow-[0_0_0_4px_rgba(8,145,178,0.14)]"
+                        : "bg-[#d97706] shadow-[0_0_0_4px_rgba(217,119,6,0.14)]"
+                    }`}
+                  />
+
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-4 shadow-[0_16px_36px_-30px_rgba(18,23,51,0.45)] transition-transform duration-300 hover:-translate-y-0.5 ${
+                      item.done
+                        ? "border-ink-on-bright/10 bg-white/80"
+                        : "border-amber-500/25 bg-amber-50/80"
                     }`}
                   >
-                    {item.status}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ol>
+                    <div className="flex items-baseline gap-4">
+                      <span className="shrink-0 font-display text-[0.68rem] font-bold tracking-[0.24em] whitespace-nowrap text-ink-on-bright/50 uppercase">
+                        {item.stage}
+                      </span>
+                      <span className="text-sm font-semibold text-ink-on-bright sm:text-base">
+                        {item.title}
+                      </span>
+                    </div>
+                    <span
+                      className={`shrink-0 font-display text-[0.62rem] font-bold tracking-[0.2em] whitespace-nowrap uppercase ${
+                        item.done ? "text-teal-700" : "text-amber-700"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>

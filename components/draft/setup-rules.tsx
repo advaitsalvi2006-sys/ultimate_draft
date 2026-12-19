@@ -300,7 +300,7 @@ function RoleChip({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 ${
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 ${
         selected
           ? "text-white"
           : "border-white/10 bg-white/[0.025] text-white/45 hover:border-white/25 hover:text-white/80"

@@ -21,11 +21,11 @@ export function FieldLabel({
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <label
         htmlFor={htmlFor}
-        className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-white/45"
+        className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-ink-muted"
       >
         {children}
       </label>
-      {hint && <span className="text-xs text-white/30">{hint}</span>}
+      {hint && <span className="text-xs text-ink-faint">{hint}</span>}
     </div>
   );
 }
@@ -68,8 +68,8 @@ export function SegmentedControl<T extends string | number>({
               onClick={() => onChange(option.value)}
               className={`relative overflow-hidden rounded-2xl border px-4 py-3 text-left transition-all duration-300 ${
                 selected
-                  ? "border-transparent text-white"
-                  : "border-white/10 bg-white/[0.025] text-white/55 hover:border-white/20 hover:bg-white/[0.06]"
+                  ? "border-transparent text-white shadow-card"
+                  : "border-white/16 bg-white/[0.045] text-ink-muted hover:border-cyan-200/40 hover:bg-white/[0.08]"
               }`}
               style={
                 selected
@@ -87,7 +87,11 @@ export function SegmentedControl<T extends string | number>({
                 {option.label}
               </span>
               {option.blurb && (
-                <span className="mt-1 block text-xs leading-relaxed text-white/40">
+                <span
+                  className={`mt-1 block text-xs leading-relaxed ${
+                    selected ? "text-white/80" : "text-ink-faint"
+                  }`}
+                >
                   {option.blurb}
                 </span>
               )}
@@ -148,8 +152,10 @@ export function TextField({
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         aria-invalid={error ? true : undefined}
-        className={`mt-3 w-full rounded-2xl border bg-white/[0.035] px-5 py-3.5 text-base text-white transition-colors duration-200 placeholder:text-white/25 focus:bg-white/[0.06] focus:outline-none ${
-          error ? "border-rose-400/60" : "border-white/12 focus:border-white/35"
+        className={`mt-3 w-full rounded-2xl border bg-[#0a1332]/55 px-5 py-3.5 text-base text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 placeholder:text-ink-faint/70 focus:bg-[#0d183c]/80 focus:ring-4 focus:ring-brand-cyan/15 ${
+          error
+            ? "border-rose-400/70"
+            : "border-white/18 focus:border-brand-cyan-soft/70"
         }`}
         style={error ? undefined : { caretColor: accent }}
       />
@@ -194,7 +200,7 @@ export function NumberStepper({
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
           aria-label={`Decrease ${label.toLowerCase()}`}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.045] font-display text-xl font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/18 bg-white/[0.07] font-display text-xl font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-cyan-soft/60 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
         >
           −
         </button>
@@ -214,7 +220,7 @@ export function NumberStepper({
             }
             onChange(Math.min(max, Math.max(min, parsed)));
           }}
-          className="h-12 w-24 rounded-2xl border border-white/12 bg-white/[0.035] text-center font-display text-lg font-extrabold tracking-[0.08em] text-white transition-colors focus:border-white/35 focus:outline-none"
+          className="h-12 w-24 rounded-2xl border border-white/18 bg-[#0a1332]/55 text-center font-display text-lg font-extrabold tracking-[0.08em] text-ink transition-all focus:border-brand-cyan-soft/70 focus:bg-[#0d183c]/80 focus:ring-4 focus:ring-brand-cyan/15"
           style={{ caretColor: accent }}
         />
 
@@ -223,7 +229,7 @@ export function NumberStepper({
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
           aria-label={`Increase ${label.toLowerCase()}`}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.045] font-display text-xl font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/18 bg-white/[0.07] font-display text-xl font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-cyan-soft/60 hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
         >
           +
         </button>

@@ -6,11 +6,11 @@ import { useMemo } from "react";
 import { useDraftArena } from "@/components/draft/draft-arena-context";
 import { CharacterCard } from "@/components/arena/character-card";
 import { TeamPanel } from "@/components/arena/team-panel";
-import { ArrowGlyph, CheckGlyph, CpuGlyph, TrophyGlyph } from "@/components/ui/glyphs";
+import { ArrowGlyph, CheckGlyph, CpuGlyph, TrophyGlyph, UsersGlyph } from "@/components/ui/glyphs";
 import { Eyebrow, Pill } from "@/components/ui/primitives";
 import { FRANCHISE_MAP } from "@/lib/catalog/franchises";
 import { CHARACTER_CATEGORIES, CPU_DIFFICULTIES } from "@/lib/draft-config";
-import type { DraftPlayerId } from "@/lib/draft-engine";
+import type { DraftPlayerId, DraftState } from "@/lib/draft-engine";
 import {
   assignableSlots,
   currentCharacter,
@@ -79,7 +79,14 @@ function ProgressBar({
         </span>
       </div>
 
-      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/8">
+      <div
+        className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/8"
+        role="progressbar"
+        aria-label="Overall draft progress"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={filled}
+      >
         <div
           className="h-full rounded-full transition-[width] duration-700"
           style={{
@@ -87,6 +94,93 @@ function ProgressBar({
             background: `linear-gradient(90deg, ${accent}, ${accent2})`,
           }}
         />
+      </div>
+    </div>
+  );
+}
+
+function LiveTurnStrip({
+  draft,
+  seat,
+  cpuThinking,
+  filled,
+  slots,
+}: {
+  draft: DraftState;
+  seat: { accent: string; accent2: string; label: string };
+  cpuThinking: boolean;
+  filled: number;
+  slots: number;
+}) {
+  const current = draft.players[draft.currentPlayer];
+  const primary =
+    draft.phase === "complete"
+      ? "Draft complete"
+      : draft.phase === "pool-empty"
+        ? "Pool exhausted"
+        : `On turn · ${current.name}`;
+  const secondary =
+    draft.phase === "complete"
+      ? "Both rosters are locked"
+      : draft.phase === "pool-empty"
+        ? "Restart the draft for a fresh roster"
+        : cpuThinking
+          ? "Ultimate CPU is choosing"
+          : draft.phase === "awaiting-assignment"
+            ? "Place the revealed fighter"
+            : "Drawing the next fighter";
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="surface-bright sticky top-20 z-30 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl px-4 py-3 shadow-[0_22px_54px_-30px_rgba(3,8,31,0.9)] lg:top-24"
+      style={{ borderColor: `${seat.accent}55` }}
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/60 text-white shadow-[0_12px_26px_-16px_rgba(18,23,51,0.8)]"
+          style={{
+            background: `linear-gradient(135deg, ${seat.accent}, ${seat.accent2})`,
+          }}
+        >
+          {cpuThinking ? (
+            <CpuGlyph className="h-5 w-5" />
+          ) : (
+            <UsersGlyph className="h-5 w-5" />
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-display text-base font-extrabold uppercase leading-none tracking-[0.04em] text-ink-on-bright">
+            {primary}
+          </span>
+          <span className="mt-1 block truncate text-xs text-ink-on-bright/55">
+            {secondary}
+          </span>
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="inline-flex items-center rounded-full border border-ink-on-bright/10 bg-white/70 px-2.5 py-1 font-display text-[0.56rem] font-bold uppercase tracking-[0.12em] text-ink-on-bright/65">
+          {filled}/{slots} picks
+        </span>
+        <span className="inline-flex items-center rounded-full border border-ink-on-bright/10 bg-white/70 px-2.5 py-1 font-display text-[0.56rem] font-bold uppercase tracking-[0.12em] text-ink-on-bright/65">
+          Round {currentRound(draft)}/{totalRounds(draft)}
+        </span>
+        <span className="inline-flex items-center rounded-full border border-ink-on-bright/10 bg-white/70 px-2.5 py-1 font-display text-[0.56rem] font-bold uppercase tracking-[0.12em] text-ink-on-bright/65">
+          {remainingPoolSize(draft)} in pool
+        </span>
+        <span
+          className="inline-flex items-center rounded-full border px-2.5 py-1 font-display text-[0.56rem] font-bold uppercase tracking-[0.12em]"
+          style={{
+            borderColor: `${seat.accent}33`,
+            background: `${seat.accent}12`,
+            color: seat.accent === "#22d3ee" ? "#0e7490" : seat.accent,
+          }}
+        >
+          {current.passesRemaining} pass{current.passesRemaining === 1 ? "" : "es"}
+        </span>
       </div>
     </div>
   );
@@ -143,22 +237,37 @@ export function ArenaShell() {
 
   const filled = draft ? filledSlots(draft) : 0;
   const slots = draft ? totalSlots(draft) : config.rules.teamSize * 2;
+  const draftFinished =
+    draft?.phase === "complete" || draft?.phase === "pool-empty";
+  const player1Order =
+    draft?.currentPlayer === "player1"
+      ? "order-2 lg:order-1"
+      : "order-3 lg:order-1";
+  const player2Order =
+    draft?.currentPlayer === "player2"
+      ? "order-2 lg:order-3"
+      : "order-3 lg:order-3";
 
   return (
-    <div className="relative overflow-hidden pb-24 pt-28 sm:pt-32">
-      <div className="pointer-events-none absolute inset-0 -z-10 grid-lines [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      <div className="pointer-events-none absolute inset-0 -z-10 starfield opacity-50" />
+    <div className="relative pb-24 pt-28 sm:pt-32">
       <div
-        className="pointer-events-none absolute -left-40 top-10 -z-10 h-[30rem] w-[30rem] animate-aurora rounded-full blur-[130px]"
-        style={{ background: `${universe.accent}33` }}
-      />
-      <div className="pointer-events-none absolute -right-32 top-40 -z-10 h-[26rem] w-[26rem] animate-aurora rounded-full bg-cyan-500/15 blur-[130px] [animation-delay:-7s]" />
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute inset-0 grid-lines [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
+        <div className="absolute inset-0 starfield opacity-50" />
+        <div
+          className="absolute -left-40 top-10 h-[30rem] w-[30rem] animate-aurora rounded-full blur-[130px]"
+          style={{ background: `${universe.accent}33` }}
+        />
+        <div className="absolute -right-32 top-40 h-[26rem] w-[26rem] animate-aurora rounded-full bg-cyan-500/15 blur-[130px] [animation-delay:-7s]" />
+      </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/draft"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white/45 transition-colors hover:text-white"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/45 transition-colors hover:text-white"
           >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/12 transition-colors hover:border-white/30">
               <ArrowGlyph className="h-4 w-4 rotate-180" />
@@ -197,7 +306,7 @@ export function ArenaShell() {
               <button
                 type="button"
                 onClick={restart}
-                className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/60 transition-colors hover:border-cyan-300/40 hover:text-white"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/60 transition-colors hover:border-cyan-300/40 hover:text-white"
               >
                 Restart draft
               </button>
@@ -205,14 +314,14 @@ export function ArenaShell() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
             <Eyebrow>Live · Draft arena</Eyebrow>
-            <h1 className="mt-6 font-display text-[clamp(2.6rem,7vw,4.6rem)] font-extrabold uppercase leading-[0.9]">
+            <h1 className="mt-4 font-display text-[clamp(2.3rem,6vw,4rem)] font-extrabold uppercase leading-[0.9]">
               <span className="block text-white">The board is</span>
               <span className="gradient-text block">live</span>
             </h1>
-            <p className="mt-6 text-balance-tight text-base leading-relaxed text-white/55 sm:text-lg">
+            <p className="mt-4 text-balance-tight text-base leading-relaxed text-white/55 sm:text-lg">
               Draw from the {scopeName} pool, place every fighter in a role and
               leave nothing on the table.
             </p>
@@ -238,7 +347,7 @@ export function ArenaShell() {
           </div>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-8">
           <ProgressBar
             filled={filled}
             total={slots}
@@ -247,6 +356,16 @@ export function ArenaShell() {
           />
         </div>
 
+        {draft && (
+          <LiveTurnStrip
+            draft={draft}
+            seat={seat}
+            cpuThinking={cpuThinking}
+            filled={filled}
+            slots={slots}
+          />
+        )}
+
         {error && (
           <div className="mt-6 rounded-2xl border border-rose-400/25 bg-rose-500/[0.07] px-5 py-4">
             <p className="text-sm font-semibold text-rose-200">{error}</p>
@@ -254,21 +373,27 @@ export function ArenaShell() {
         )}
 
         {!ready ? (
-          <div className="mt-10 rounded-[1.75rem] border border-white/10 bg-white/[0.02] p-10 text-center">
-            <p className="font-display text-sm font-extrabold uppercase tracking-[0.24em] text-white/40">
+          <div className="surface-bright mt-10 rounded-[1.75rem] p-10 text-center">
+            <p className="font-display text-sm font-extrabold uppercase tracking-[0.24em] text-ink-on-bright/45">
               Loading the board…
             </p>
           </div>
         ) : !draft ? (
           <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-7 sm:p-9">
-              <Pill tone={setupBlocked ? "amber" : "cyan"}>
-                {setupBlocked ? "Blocked" : "Ready"}
-              </Pill>
-              <h2 className="mt-5 font-display text-3xl font-extrabold uppercase tracking-[0.02em] text-white">
-                {config.players.one} vs {config.players.two ?? "Player 2"}
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-white/55">
+            <div className="surface-bright relative overflow-hidden rounded-[1.75rem] p-7 sm:p-9">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full blur-[64px]"
+                style={{ background: `${universe.accent}33` }}
+              />
+              <div className="relative">
+                <Pill tone={setupBlocked ? "amber" : "cyan"}>
+                  {setupBlocked ? "Blocked" : "Ready"}
+                </Pill>
+                <h2 className="mt-5 font-display text-3xl font-extrabold uppercase tracking-[0.02em] text-ink-on-bright">
+                  {config.players.one} vs {config.players.two ?? "Player 2"}
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-ink-on-bright/65">
                 {scopeName} pool · {categoryLabel} only ·{" "}
                 {config.rules.teamSize} characters per team ·{" "}
                 {config.rules.passes} passes per player.
@@ -281,11 +406,11 @@ export function ArenaShell() {
               </p>
 
               {setupBlocked && (
-                <div className="mt-6 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-5">
-                  <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-amber-200/90">
+                <div className="mt-6 rounded-2xl border border-amber-600/20 bg-amber-50/85 p-5">
+                  <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-amber-900">
                     Setup needs attention
                   </p>
-                  <ul className="mt-3 space-y-2 text-sm text-white/60">
+                  <ul className="mt-3 space-y-2 text-sm text-amber-950/70">
                     {Object.entries(errors).map(([field, message]) => (
                       <li key={field} className="flex items-start gap-3">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
@@ -301,7 +426,7 @@ export function ArenaShell() {
                   </ul>
                   <Link
                     href="/draft"
-                    className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.05] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition-colors hover:border-cyan-300/40"
+                    className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-ink-on-bright/15 bg-white/70 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-ink-on-bright transition-colors hover:border-cyan-700/40"
                   >
                     Open draft setup
                     <ArrowGlyph className="h-3.5 w-3.5" />
@@ -313,16 +438,23 @@ export function ArenaShell() {
                 type="button"
                 onClick={start}
                 disabled={setupBlocked}
-                className="group relative mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-8 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 sm:w-auto"
+                className="button-primary group relative mt-7 inline-flex min-h-13 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-8 text-sm font-bold tracking-[0.1em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:brightness-100 sm:w-auto"
               >
-                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                 <span className="relative z-10">Start the draft</span>
                 <ArrowGlyph className="relative z-10 h-4 w-4" />
               </button>
+              </div>
             </div>
 
-            <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-7 sm:p-9">
-              <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.28em] text-white/35">
+            <div className="surface-bright relative overflow-hidden rounded-[1.75rem] p-7 sm:p-9">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full blur-[60px]"
+                style={{ background: `${universe.accent2}2b` }}
+              />
+              <div className="relative">
+                <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
                 How the board runs
               </p>
               <ol className="mt-5 space-y-4">
@@ -338,15 +470,16 @@ export function ArenaShell() {
                   "Turns alternate until every slot on both teams is filled.",
                 ].map((line, index) => (
                   <li key={line} className="flex gap-4">
-                    <span className="font-display text-xs font-extrabold tracking-[0.12em] text-cyan-300/80">
+                    <span className="font-display text-xs font-extrabold tracking-[0.12em] text-[#5b36d6]">
                       0{index + 1}
                     </span>
-                    <span className="text-sm leading-relaxed text-white/55">
+                    <span className="text-sm leading-relaxed text-ink-on-bright/65">
                       {line}
                     </span>
                   </li>
                 ))}
               </ol>
+              </div>
             </div>
           </div>
         ) : (
@@ -356,23 +489,24 @@ export function ArenaShell() {
               seat={player1Seat}
               accent={SEAT_ACCENT.player1.accent}
               accent2={SEAT_ACCENT.player1.accent2}
-              active={draft.currentPlayer === "player1"}
+              active={!draftFinished && draft.currentPlayer === "player1"}
               assignableSlotIds={assignable}
               onSelectSlot={assign}
+              className={player1Order}
             />
 
-            <div className="space-y-5 lg:sticky lg:top-28">
+            <div className="order-1 space-y-5 lg:order-2 lg:sticky lg:top-40">
               {draft.phase === "complete" && (
-                <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] px-5 py-5">
+                <div className="surface-bright relative overflow-hidden rounded-[1.75rem] px-5 py-5">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300/30 bg-emerald-300/10 text-emerald-200">
-                      <TrophyGlyph className="h-5 w-5" />
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-600/20 bg-emerald-50 text-emerald-800">
+                      <TrophyGlyph className="h-6 w-6" />
                     </span>
                     <div>
-                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-emerald-200">
+                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-emerald-800">
                         Draft complete
                       </p>
-                      <p className="mt-1.5 text-sm text-white/65">
+                      <p className="mt-1.5 text-sm leading-relaxed text-ink-on-bright/65">
                         Both rosters are locked. Start the battle to score every
                         role and declare the winner.
                       </p>
@@ -380,20 +514,21 @@ export function ArenaShell() {
                   </div>
                   <Link
                     href="/results"
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-emerald-500 via-cyan-500 to-violet-500 px-6 text-xs font-bold tracking-[0.12em] text-white uppercase shadow-[0_16px_38px_-18px_rgba(52,211,153,0.8)] transition-all duration-300 hover:-translate-y-0.5 sm:w-auto"
+                    className="button-primary group relative mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-xs font-bold tracking-[0.12em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 sm:w-auto"
                   >
-                    Start the battle
-                    <ArrowGlyph className="h-4 w-4" />
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                    <span className="relative z-10">Start the battle</span>
+                    <ArrowGlyph className="relative z-10 h-4 w-4" />
                   </Link>
                 </div>
               )}
 
               {draft.phase === "pool-empty" && (
-                <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.07] px-5 py-4">
-                  <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-amber-200">
+                <div className="surface-bright rounded-[1.75rem] border-amber-600/25 px-5 py-4">
+                  <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.24em] text-amber-900">
                     Pool exhausted
                   </p>
-                  <p className="mt-1.5 text-sm text-white/65">
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-on-bright/65">
                     The {scopeName} pool ran out with {slots - filled} slot
                     {slots - filled === 1 ? "" : "s"} still open. Restart the
                     draft for a fresh roster.
@@ -402,37 +537,59 @@ export function ArenaShell() {
               )}
 
               <div
-                className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"
-                style={{ borderColor: `${seat.accent}44` }}
+                className="surface-bright relative overflow-hidden rounded-[1.75rem] px-5 py-4"
+                style={{ borderColor: `${seat.accent}55` }}
               >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-display text-[0.58rem] font-bold uppercase tracking-[0.28em] text-white/35">
-                      On turn
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-1"
+                  style={{
+                    background: `linear-gradient(180deg, ${seat.accent}, ${seat.accent2})`,
+                  }}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 pl-2">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 font-display text-[0.58rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: seat.accent }}
+                      />
+                      {draft.phase === "complete"
+                        ? "Final state"
+                        : draft.phase === "pool-empty"
+                          ? "Stopped"
+                          : "On turn"}
                     </p>
-                    <p
-                      className="mt-1 font-display text-xl font-extrabold uppercase tracking-[0.04em]"
-                      style={{ color: seat.accent2 }}
-                    >
+                    <p className="mt-1 truncate font-display text-2xl font-extrabold uppercase leading-none tracking-[0.04em] text-ink-on-bright">
                       {draft.players[draft.currentPlayer].name}
                     </p>
                     {cpuThinking && (
-                      <p className="mt-1.5 text-xs font-semibold text-amber-200/90">
+                      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                        <CpuGlyph className="h-3.5 w-3.5 animate-pulse" />
                         Ultimate CPU is thinking...
                       </p>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <Pill tone="neutral">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center rounded-full border border-ink-on-bright/10 bg-white/70 px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.13em] text-ink-on-bright/65">
                       {remainingPoolSize(draft)} in pool
-                    </Pill>
-                    <Pill tone="amber">
+                    </span>
+                    <span
+                      className="inline-flex items-center rounded-full border px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.13em]"
+                      style={{
+                        borderColor: `${seat.accent}33`,
+                        background: `${seat.accent}12`,
+                        color:
+                          seat.accent === "#22d3ee" ? "#0e7490" : seat.accent,
+                      }}
+                    >
                       {draft.players[draft.currentPlayer].passesRemaining} pass
                       {draft.players[draft.currentPlayer].passesRemaining === 1
                         ? ""
                         : "es"}
-                    </Pill>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -446,19 +603,24 @@ export function ArenaShell() {
                     accent2={universe.accent2}
                   />
 
-                  <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.28em] text-white/40">
+                  <div className="surface-bright relative overflow-hidden rounded-[1.75rem] p-5 sm:p-6">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-14 -top-14 h-40 w-40 rounded-full blur-[52px]"
+                      style={{ background: `${seat.accent}26` }}
+                    />
+                    <div className="relative flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
                         {cpuThinking ? "CPU role assignment" : "Assign a role"}
                       </p>
                       {draft.lockedRole && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 text-[0.55rem] font-bold uppercase tracking-[0.16em] text-amber-200">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/25 bg-amber-50 px-2.5 py-1 text-[0.55rem] font-bold uppercase tracking-[0.16em] text-amber-950">
                           {draft.lockedRole} lock
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-2">
+                    <div className="relative mt-4 flex flex-wrap gap-2">
                       {draft.players[draft.currentPlayer].slots
                         .filter((slot) => !slot.characterId)
                         .map((slot) => {
@@ -468,19 +630,21 @@ export function ArenaShell() {
                             <button
                               key={slot.id}
                               type="button"
+                              data-role-choice={slot.id}
                               onClick={() => assign(slot.id)}
                               disabled={!enabled}
-                              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 ${
+                              aria-label={`Place revealed character in ${slot.label}`}
+                              className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-bold tracking-[0.08em] uppercase transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300/70 ${
                                 enabled
-                                  ? "text-white hover:-translate-y-0.5"
-                                  : "cursor-not-allowed border-white/8 bg-white/[0.015] text-white/25"
+                                  ? "text-ink-on-bright hover:-translate-y-0.5"
+                                  : "cursor-not-allowed border-ink-on-bright/10 bg-white/45 text-ink-on-bright/30"
                               }`}
                               style={
                                 enabled
                                   ? {
-                                      borderColor: `${universe.accent}99`,
-                                      background: `${universe.accent}26`,
-                                      boxShadow: `0 10px 26px -18px ${universe.accent}`,
+                                      borderColor: `${universe.accent}8c`,
+                                      background: `${universe.accent}17`,
+                                      boxShadow: `0 14px 30px -22px ${universe.accent}`,
                                     }
                                   : undefined
                               }
@@ -492,7 +656,7 @@ export function ArenaShell() {
                         })}
                     </div>
 
-                    <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/8 pt-5">
+                    <div className="relative mt-5 flex flex-wrap items-center gap-3 border-t border-ink-on-bright/10 pt-5">
                       <button
                         type="button"
                         onClick={pass}
@@ -500,12 +664,12 @@ export function ArenaShell() {
                           cpuThinking ||
                           draft.players[draft.currentPlayer].passesRemaining <= 0
                         }
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/14 bg-white/[0.045] px-6 text-xs font-bold tracking-[0.12em] text-white uppercase transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink-on-bright px-6 text-xs font-bold tracking-[0.12em] text-white uppercase shadow-[0_18px_38px_-22px_rgba(18,23,51,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300/70 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
                       >
                         {cpuThinking ? "CPU is choosing" : "Pass and redraw"}
                       </button>
 
-                      <span className="text-xs text-white/35">
+                      <span className="text-xs leading-relaxed text-ink-on-bright/50">
                         {draft.players[draft.currentPlayer].passesRemaining} pass
                         {draft.players[draft.currentPlayer].passesRemaining === 1
                           ? ""
@@ -516,24 +680,24 @@ export function ArenaShell() {
                     </div>
                   </div>
                 </>
-              ) : (
-                <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-linear-to-br from-white/[0.06] to-white/[0.01] p-8">
-                  <div className="pointer-events-none absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-white/10 to-transparent bg-[length:200%_100%]" />
+              ) : !draftFinished ? (
+                <div className="surface-bright relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
+                  <div className="pointer-events-none absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-white/45 to-transparent bg-[length:200%_100%]" />
                   <div className="relative flex items-center gap-4">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05]">
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-ink-on-bright text-white shadow-[0_18px_38px_-22px_rgba(18,23,51,0.9)]">
                       {cpuThinking ? (
                         <CpuGlyph className="h-8 w-8 animate-pulse text-amber-200" />
                       ) : (
-                        <span className="font-display text-2xl font-extrabold text-white/80">
+                        <span className="font-display text-2xl font-extrabold">
                           ?
                         </span>
                       )}
                     </span>
                     <div>
-                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.3em] text-amber-200/90">
+                      <p className="font-display text-[0.6rem] font-bold uppercase tracking-[0.3em] text-amber-900">
                         {cpuThinking ? "CPU turn" : "Drawing now"}
                       </p>
-                      <p className="mt-1 text-sm text-white/50">
+                      <p className="mt-1 text-sm text-ink-on-bright/55">
                         {cpuThinking
                           ? "Ultimate CPU is thinking..."
                           : "Pulling the next card from the pool…"}
@@ -541,7 +705,7 @@ export function ArenaShell() {
                     </div>
                   </div>
                 </div>
-              )}
+              ) : null}
             </div>
 
             <TeamPanel
@@ -549,9 +713,10 @@ export function ArenaShell() {
               seat={player2Seat}
               accent={SEAT_ACCENT.player2.accent}
               accent2={SEAT_ACCENT.player2.accent2}
-              active={draft.currentPlayer === "player2"}
+              active={!draftFinished && draft.currentPlayer === "player2"}
               assignableSlotIds={assignable}
               onSelectSlot={assign}
+              className={player2Order}
             />
           </div>
         )}

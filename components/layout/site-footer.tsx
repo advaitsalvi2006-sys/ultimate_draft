@@ -12,7 +12,11 @@ export function SiteFooter() {
   const sectionHref = (href: string) => (onHome ? href : `/${href}`);
 
   return (
-    <footer className="relative border-t border-white/8 bg-void-raised/60">
+    <footer className="relative border-t border-white/12 bg-linear-to-b from-void-raised/95 via-[#101a3e] to-[#091027]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-brand-cyan/60 to-transparent"
+      />
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
@@ -22,7 +26,7 @@ export function SiteFooter() {
                 Ultimate Draft
               </span>
             </div>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/45">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-muted">
               A fan-made character drafting platform. Original code, original
               interface, no copyrighted artwork. Built for arguments settled
               with numbers.
@@ -30,7 +34,7 @@ export function SiteFooter() {
           </div>
 
           <nav aria-label="Universes">
-            <h2 className="font-display text-xs font-bold tracking-[0.3em] text-white/35 uppercase">
+            <h2 className="font-display text-xs font-bold tracking-[0.3em] text-brand-cyan-soft uppercase">
               Universes
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
@@ -38,7 +42,7 @@ export function SiteFooter() {
                 <li key={universe.id}>
                   <Link
                     href={universeDraftHref(universe.id)}
-                    className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                    className="text-sm text-ink-muted transition-colors hover:text-white"
                   >
                     {universe.name}
                   </Link>
@@ -47,7 +51,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href={universeDraftHref("multiverse")}
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Multiverse
                 </Link>
@@ -56,14 +60,14 @@ export function SiteFooter() {
           </nav>
 
           <nav aria-label="Project">
-            <h2 className="font-display text-xs font-bold tracking-[0.3em] text-white/35 uppercase">
+            <h2 className="font-display text-xs font-bold tracking-[0.3em] text-brand-cyan-soft uppercase">
               Project
             </h2>
             <ul className="mt-4 space-y-2.5">
               <li>
                 <a
                   href={sectionHref("#how-it-works")}
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   How it works
                 </a>
@@ -71,7 +75,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#modes")}
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Game modes
                 </a>
@@ -79,7 +83,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#features")}
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Features
                 </a>
@@ -87,7 +91,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#roadmap")}
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Roadmap
                 </a>
@@ -95,7 +99,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/draft"
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Draft setup
                 </Link>
@@ -103,7 +107,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/arena"
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Draft Arena
                 </Link>
@@ -111,7 +115,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#top")}
-                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                  className="text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Back to top
                 </a>
@@ -120,7 +124,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/8 pt-6 text-xs text-white/30 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/12 pt-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <p suppressHydrationWarning>
             © {new Date().getFullYear()} Ultimate Draft. Original fan project.
           </p>
