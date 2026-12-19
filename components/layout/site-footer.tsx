@@ -42,7 +42,7 @@ export function SiteFooter() {
                 <li key={universe.id}>
                   <Link
                     href={universeDraftHref(universe.id)}
-                    className="text-sm text-ink-muted transition-colors hover:text-white"
+                    className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                   >
                     {universe.name}
                   </Link>
@@ -51,7 +51,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href={universeDraftHref("multiverse")}
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Multiverse
                 </Link>
@@ -67,7 +67,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#how-it-works")}
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   How it works
                 </a>
@@ -75,7 +75,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#modes")}
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Game modes
                 </a>
@@ -83,7 +83,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#features")}
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Features
                 </a>
@@ -91,7 +91,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#roadmap")}
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Roadmap
                 </a>
@@ -99,7 +99,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/draft"
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Draft setup
                 </Link>
@@ -107,7 +107,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/arena"
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Draft Arena
                 </Link>
@@ -115,7 +115,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={sectionHref("#top")}
-                  className="text-sm text-ink-muted transition-colors hover:text-white"
+                  className="inline-flex min-h-9 items-center rounded-sm text-sm text-ink-muted transition-colors hover:text-white"
                 >
                   Back to top
                 </a>

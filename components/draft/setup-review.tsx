@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 
-import Link from "next/link";
-
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
 import { PoolPreview } from "@/components/draft/pool-preview";
-import { ArrowGlyph, CheckGlyph } from "@/components/ui/glyphs";
-import { Pill } from "@/components/ui/primitives";
+import { CheckGlyph } from "@/components/ui/glyphs";
 import { FRANCHISE_MAP } from "@/lib/catalog/franchises";
 import {
   CHARACTER_CATEGORIES,
@@ -33,9 +30,7 @@ export function SetupReview() {
   const preview = getDraftPoolPreview(buildDraftConfig(setup));
   const franchiseReady = isFranchiseSelectionComplete(setup);
   const hasErrors =
-    !franchiseReady ||
-    Object.keys(errors).length > 0 ||
-    !preview.isSufficient;
+    !franchiseReady || Object.keys(errors).length > 0 || !preview.isSufficient;
   const poolIssue = !preview.isSufficient
     ? preview.runtimeCharacterCount === 0
       ? "Empty pool"
@@ -146,33 +141,46 @@ export function SetupReview() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+    <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr]">
       <div className="space-y-4">
-        <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.025]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-6 py-5">
-            <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-white">
+        <div className="surface-bright overflow-hidden rounded-[2rem]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-on-bright/8 px-6 py-5">
+            <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-ink-on-bright">
               Draft summary
             </h3>
-            <Pill tone={hasErrors ? "amber" : "live"}>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.14em] ${
+                hasErrors
+                  ? "border-amber-600/25 bg-amber-50/90 text-amber-950"
+                  : "border-emerald-600/20 bg-emerald-50/90 text-emerald-900"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  hasErrors ? "bg-amber-500" : "bg-emerald-500"
+                }`}
+              />
               {statusLabel}
-            </Pill>
+            </span>
           </div>
 
-          <dl className="divide-y divide-white/6">
+          <dl className="divide-y divide-ink-on-bright/8">
             {rows.map((row) => (
               <div
                 key={row.label}
-                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-4"
               >
                 <div>
-                  <dt className="font-display text-[0.62rem] font-bold uppercase tracking-[0.24em] text-white/35">
+                  <dt className="font-display text-[0.62rem] font-bold uppercase tracking-[0.24em] text-ink-on-bright/45">
                     {row.label}
                   </dt>
-                  <dd className="mt-1 text-base font-semibold text-white/85">
+                  <dd className="mt-1 text-base font-semibold text-ink-on-bright">
                     {row.value}
                   </dd>
                 </div>
-                <span className="text-xs text-white/35">{row.detail}</span>
+                <span className="text-xs text-ink-on-bright/45">
+                  {row.detail}
+                </span>
               </div>
             ))}
           </dl>
@@ -183,15 +191,15 @@ export function SetupReview() {
         {(Object.keys(errors).length > 0 ||
           !franchiseReady ||
           !preview.isSufficient) && (
-          <div className="rounded-3xl border border-rose-400/25 bg-rose-500/[0.06] p-6">
-            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-rose-200/90">
+          <div className="rounded-[2rem] border border-rose-600/20 bg-rose-50/90 p-6">
+            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-rose-900">
               Fix before the draft
             </p>
             <ul className="mt-4 space-y-2.5">
               {!franchiseReady && (
                 <li className="flex items-start gap-3">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
-                  <span className="text-sm text-white/70">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+                  <span className="text-sm text-rose-950/75">
                     Pick an available {universe.name} franchise before entering
                     the arena.
                   </span>
@@ -199,8 +207,8 @@ export function SetupReview() {
               )}
               {franchiseReady && !preview.isSufficient && (
                 <li className="flex items-start gap-3">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
-                  <span className="text-sm text-white/70">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+                  <span className="text-sm text-rose-950/75">
                     {preview.runtimeCharacterCount === 0
                       ? "The selected scope and category filters leave no eligible runtime characters. Adjust category or team size in Rules."
                       : `The pool is short by ${preview.shortfall} eligible runtime character${
@@ -211,8 +219,8 @@ export function SetupReview() {
               )}
               {Object.entries(errors).map(([field, message]) => (
                 <li key={field} className="flex items-start gap-3">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
-                  <span className="text-sm text-white/70">{message}</span>
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+                  <span className="text-sm text-rose-950/75">{message}</span>
                 </li>
               ))}
             </ul>
@@ -221,74 +229,91 @@ export function SetupReview() {
       </div>
 
       <div className="space-y-4">
-        <div className="rounded-3xl border border-white/10 bg-void-raised/70 p-6">
+        <div className="surface-bright rounded-[2rem] p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-sm font-extrabold uppercase tracking-[0.16em] text-white/80">
+            <h3 className="font-display text-sm font-extrabold uppercase tracking-[0.16em] text-ink-on-bright/70">
               Arena payload
             </h3>
             <button
               type="button"
               onClick={copyPayload}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/12 px-4 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-cyan-300/40 hover:text-white"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-ink-on-bright/12 bg-white/65 px-4 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ink-on-bright/60 transition-colors hover:border-brand-violet/35 hover:bg-white hover:text-ink-on-bright"
             >
               {copied && <CheckGlyph className="h-3.5 w-3.5" />}
-              {copied ? "Copied" : "Copy"}
+              <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
             </button>
           </div>
 
-          <pre className="mt-4 max-h-80 overflow-auto rounded-2xl border border-white/8 bg-black/40 p-4 font-mono text-[0.68rem] leading-relaxed text-cyan-100/80">
+          <pre className="mt-4 max-h-80 overflow-auto rounded-2xl border border-white/10 bg-[#0a1332] p-4 font-mono text-[0.68rem] leading-relaxed text-cyan-100/85">
             {payload}
           </pre>
 
-          <p className="mt-4 text-xs leading-relaxed text-white/40">
-            This is the exact object the Draft Arena will read. It is produced by
-            <span className="font-mono text-white/60"> buildDraftConfig(setup)</span>
-            in <span className="font-mono text-white/60">lib/draft-config.ts</span>.
+          <p className="mt-4 text-xs leading-relaxed text-ink-on-bright/50">
+            This is the exact object the Draft Arena will read. It is produced by{" "}
+            <span className="font-mono text-ink-on-bright/70">
+              buildDraftConfig(setup)
+            </span>{" "}
+            in{" "}
+            <span className="font-mono text-ink-on-bright/70">
+              lib/draft-config.ts
+            </span>
+            .
           </p>
         </div>
 
-          <div className="rounded-3xl border border-cyan-300/20 bg-cyan-300/[0.04] p-6">
-            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-cyan-200/80 uppercase">
-              Draft Arena
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-white/55">
-              The arena reads this payload, builds the character pool for the
-              selected universe and franchise scope, and hands the board to the
-              chosen mode. Everything you locked above carries straight into the
-              first pick.
-            </p>
+        <div className="surface-bright relative overflow-hidden rounded-[2rem] p-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-cyan-400/25 blur-[58px]"
+          />
+          <p className="relative font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
+            Draft Arena
+          </p>
+          <p className="relative mt-3 text-sm leading-relaxed text-ink-on-bright/65">
+            The arena reads this payload, builds the character pool for the
+            selected universe and franchise scope, and hands the board to the
+            chosen mode. Everything you locked above carries straight into the
+            first pick.
+          </p>
 
-            {hasErrors ? (
-              <span
-                aria-disabled="true"
-                className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-5 text-center text-xs font-bold uppercase leading-relaxed tracking-[0.08em] text-amber-100/70 sm:px-7 sm:text-sm"
-              >
-                {blockedActionLabel}
-              </span>
-            ) : (
-              <Link
-                href="/arena"
-                className="button-primary group relative mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-7 text-sm font-bold tracking-[0.1em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
-              >
-                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                <span className="relative z-10">Enter the Draft Arena</span>
-                <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            )}
+          <div
+            className={`relative mt-5 rounded-2xl border px-4 py-3.5 ${
+              hasErrors
+                ? "border-amber-600/25 bg-amber-50/80"
+                : "border-emerald-600/20 bg-emerald-50/80"
+            }`}
+          >
+            <p
+              className={`font-display text-[0.6rem] font-bold uppercase tracking-[0.18em] ${
+                hasErrors ? "text-amber-900" : "text-emerald-900"
+              }`}
+            >
+              {hasErrors ? "Entry blocked" : "Ready to enter"}
+            </p>
+            <p
+              className={`mt-1.5 text-xs leading-relaxed ${
+                hasErrors ? "text-amber-950/70" : "text-emerald-950/70"
+              }`}
+            >
+              {hasErrors
+                ? blockedActionLabel
+                : "Use Enter the Draft Arena below to carry this setup into the board."}
+            </p>
           </div>
+        </div>
 
-        <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-6">
-          <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-white/35 uppercase">
+        <div className="surface-bright rounded-[2rem] p-6">
+          <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
             Handoff plan
           </p>
-            <ol className="mt-4 space-y-3 text-sm text-white/50">
-              {[
-                "The arena opens this payload and builds the pool for the selected universe and franchise scope.",
-                "The mode decides who picks next. Rules carry over unchanged.",
-                "Team size, passes, category and role all control the draft itself.",
-              ].map((line, index) => (
+          <ol className="mt-4 space-y-3 text-sm text-ink-on-bright/65">
+            {[
+              "The arena opens this payload and builds the pool for the selected universe and franchise scope.",
+              "The mode decides who picks next. Rules carry over unchanged.",
+              "Team size, passes, category and role all control the draft itself.",
+            ].map((line, index) => (
               <li key={line} className="flex gap-3">
-                <span className="font-display text-xs font-extrabold tracking-[0.1em] text-cyan-300/80">
+                <span className="font-display text-xs font-extrabold tracking-[0.1em] text-brand-violet">
                   0{index + 1}
                 </span>
                 <span>{line}</span>

@@ -50,6 +50,7 @@ export function DraftSetupShell() {
   const config = useMemo(() => buildDraftConfig(setup), [setup]);
   const poolPreview = useMemo(() => getDraftPoolPreview(config), [config]);
   const hasErrors = Object.keys(errors).length > 0;
+  const modeUnavailable = mode.status !== "available";
   const activeEntry = steps[stepIndex] ?? steps[0];
   const readyToStart = franchiseReady && poolPreview.isSufficient && !hasErrors;
   const poolStatus =
@@ -89,30 +90,34 @@ export function DraftSetupShell() {
       : "Franchise not selected"
     : "No franchise needed";
   const nextHint =
-    activeStep === "universe"
-      ? requiresFranchise
-        ? "Choose a franchise"
-        : "Choose a mode"
-      : activeStep === "franchise"
-        ? "Choose a mode"
-        : activeStep === "mode"
-          ? "Set players and rules"
-          : activeStep === "rules"
-            ? readyToStart && poolPreview.isSufficient
-              ? "Review the setup"
-              : "Resolve setup blockers"
-            : readyToStart
-              ? "Enter the arena"
-              : "Resolve setup blockers";
+    activeStep === "mode" && modeUnavailable
+      ? "Choose a playable mode"
+      : activeStep === "universe"
+        ? requiresFranchise
+          ? "Choose a franchise"
+          : "Choose a mode"
+        : activeStep === "franchise"
+          ? "Choose a mode"
+          : activeStep === "mode"
+            ? "Set players and rules"
+            : activeStep === "rules"
+              ? readyToStart && poolPreview.isSufficient
+                ? "Review the setup"
+                : "Resolve setup blockers"
+              : readyToStart
+                ? "Enter the arena"
+                : "Resolve setup blockers";
   const blockedActionLabel = !franchiseReady
     ? "Select a franchise to continue"
-    : hasErrors
-      ? "Complete setup to continue"
-      : poolPreview.runtimeCharacterCount === 0
-        ? "Empty pool — adjust rules"
-        : !poolPreview.isSufficient
-          ? `Pool short by ${poolPreview.shortfall} — adjust rules`
-          : "Resolve setup to continue";
+    : modeUnavailable
+      ? "Choose a playable mode to continue"
+      : hasErrors
+        ? "Complete setup to continue"
+        : poolPreview.runtimeCharacterCount === 0
+          ? "Empty pool — adjust rules"
+          : !poolPreview.isSufficient
+            ? `Pool short by ${poolPreview.shortfall} — adjust rules`
+            : "Resolve setup to continue";
 
   function goTo(next: StepId) {
     const franchiseIndex = steps.findIndex((entry) => entry.id === "franchise");
@@ -147,14 +152,19 @@ export function DraftSetupShell() {
   }
 
   return (
-    <div className="relative overflow-hidden pb-24 pt-28 sm:pt-32">
-      <div className="pointer-events-none absolute inset-0 -z-10 grid-lines [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      <div className="pointer-events-none absolute inset-0 -z-10 starfield opacity-50" />
+    <div className="relative pb-24 pt-28 sm:pt-32">
       <div
-        className="pointer-events-none absolute -left-40 top-10 -z-10 h-[30rem] w-[30rem] animate-aurora rounded-full blur-[130px]"
-        style={{ background: `${universe.accent}33` }}
-      />
-      <div className="pointer-events-none absolute -right-32 top-40 -z-10 h-[26rem] w-[26rem] animate-aurora rounded-full bg-cyan-500/15 blur-[130px] [animation-delay:-7s]" />
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute inset-0 grid-lines [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
+        <div className="absolute inset-0 starfield opacity-50" />
+        <div
+          className="absolute -left-40 top-10 h-[30rem] w-[30rem] animate-aurora rounded-full blur-[130px]"
+          style={{ background: `${universe.accent}33` }}
+        />
+        <div className="absolute -right-32 top-40 h-[26rem] w-[26rem] animate-aurora rounded-full bg-cyan-500/15 blur-[130px] [animation-delay:-7s]" />
+      </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -320,19 +330,22 @@ export function DraftSetupShell() {
               onClick={() =>
                 goTo(steps[Math.min(steps.length - 1, stepIndex + 1)].id)
               }
-              className="button-primary group relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden rounded-full px-8 text-sm font-bold tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
+              disabled={activeStep === "mode" && modeUnavailable}
+              className="button-primary group relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden rounded-full px-8 text-sm font-bold tracking-[0.08em] uppercase transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
             >
               <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <span className="relative z-10">
-                {activeStep === "universe"
-                  ? requiresFranchise
-                    ? "Continue to franchises"
-                    : "Continue to modes"
-                  : activeStep === "franchise"
-                    ? "Continue to modes"
-                    : activeStep === "mode"
-                      ? "Continue to rules"
-                      : "Review the setup"}
+                {activeStep === "mode" && modeUnavailable
+                  ? "Choose a playable mode"
+                  : activeStep === "universe"
+                    ? requiresFranchise
+                      ? "Continue to franchises"
+                      : "Continue to modes"
+                    : activeStep === "franchise"
+                      ? "Continue to modes"
+                      : activeStep === "mode"
+                        ? "Continue to rules"
+                        : "Review the setup"}
               </span>
               <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>

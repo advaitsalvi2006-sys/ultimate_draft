@@ -31,13 +31,17 @@ const TEAM_SIZE_HINTS: Record<TeamSize, string> = {
 
 export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
   const { setup, update, errors } = useDraftSetup();
-  const [touched, setTouched] = useState({ player1Name: false, player2Name: false });
+  const [touched, setTouched] = useState({
+    player1Name: false,
+    player2Name: false,
+  });
 
   const mode = DRAFT_MODE_MAP[setup.mode];
   const universe = UNIVERSE_MAP[setup.universe];
   const accent = universe.accent;
   const isLocal = setup.mode === "local";
   const isCpu = setup.mode === "cpu";
+  const modeLocked = mode.status !== "available";
 
   const player1Error =
     touched.player1Name || showErrors ? errors.player1Name : undefined;
@@ -45,24 +49,44 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
     (touched.player2Name || showErrors) && isLocal
       ? errors.player2Name
       : undefined;
+  const nameIssueVisible =
+    showErrors &&
+    (Boolean(errors.player1Name) || (isLocal && Boolean(errors.player2Name)));
+  const nameIssueMessage = isLocal
+    ? "Both player names are required before the review step can open."
+    : isCpu
+      ? "Your player name is required before the review step can open."
+      : "A player name is required before the review step can open.";
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.45fr_0.95fr]">
       <div className="space-y-8">
-        {showErrors && (errors.player1Name || errors.player2Name) && (
-          <div className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.06] px-5 py-4">
-            <p className="text-sm font-semibold text-rose-200">
-              The review step needs both player names before it can open.
-            </p>
+        {showErrors && errors.mode && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-amber-600/25 bg-amber-50/90 px-5 py-4 text-sm font-semibold text-amber-950"
+          >
+            {errors.mode}
           </div>
         )}
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:p-8">
+        {nameIssueVisible && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-600/20 bg-rose-50/90 px-5 py-4 text-sm font-semibold text-rose-900"
+          >
+            {nameIssueMessage}
+          </div>
+        )}
+
+        <section className="surface-bright rounded-[2rem] p-6 sm:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-white">
+            <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-ink-on-bright">
               Players
             </h3>
-            <span className="text-xs text-white/35">{mode.setupNote}</span>
+            <span className="text-xs text-ink-on-bright/45">
+              {mode.setupNote}
+            </span>
           </div>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -77,6 +101,7 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
               placeholder="e.g. Aditi"
               error={player1Error}
               accent={accent}
+              tone="light"
             />
 
             {isLocal ? (
@@ -91,13 +116,14 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
                 placeholder="e.g. Salvi"
                 error={player2Error}
                 accent={accent}
+                tone="light"
               />
             ) : (
-              <div className="rounded-2xl border border-dashed border-white/12 bg-white/[0.02] px-5 py-4">
-                <p className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-white/35">
+              <div className="rounded-2xl border border-dashed border-ink-on-bright/15 bg-white/55 px-5 py-4">
+                <p className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
                   Player 2 seat
                 </p>
-                <p className="mt-2 text-sm text-white/60">
+                <p className="mt-2 text-sm leading-relaxed text-ink-on-bright/65">
                   {isCpu
                     ? "Taken by the CPU. The difficulty decides how hard it fights."
                     : "Not needed for this mode."}
@@ -118,19 +144,27 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
                   blurb: difficulty.blurb,
                 }))}
                 onChange={(value) => update({ cpuDifficulty: value })}
-                accent={CPU_DIFFICULTIES.find(
-                  (difficulty) => difficulty.id === setup.cpuDifficulty,
-                )?.accent}
+                accent={
+                  CPU_DIFFICULTIES.find(
+                    (difficulty) => difficulty.id === setup.cpuDifficulty,
+                  )?.accent
+                }
                 gridClass="grid-cols-1 sm:grid-cols-3"
+                tone="light"
               />
             </div>
           )}
         </section>
 
-        <section className="rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:p-8">
-          <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-white">
-            Draft rules
-          </h3>
+        <section className="surface-bright rounded-[2rem] p-6 sm:p-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.08em] text-ink-on-bright">
+              Draft rules
+            </h3>
+            <span className="text-xs text-ink-on-bright/45">
+              {universe.name} pool
+            </span>
+          </div>
 
           <div className="mt-6 grid gap-7 sm:grid-cols-2">
             <SegmentedControl<TeamSize>
@@ -144,6 +178,7 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
               onChange={(value) => update({ teamSize: value })}
               accent={accent}
               gridClass="grid-cols-1 sm:grid-cols-3"
+              tone="light"
             />
 
             <NumberStepper
@@ -154,6 +189,7 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
               max={MAX_PASSES}
               onChange={(value) => update({ passes: value })}
               accent={accent}
+              tone="light"
             />
           </div>
 
@@ -170,15 +206,16 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
               onChange={(value) => update({ category: value })}
               accent={accent}
               gridClass="grid-cols-1 sm:grid-cols-3"
+              tone="light"
             />
           </div>
 
           <div className="mt-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-white/45">
+              <span className="font-display text-[0.68rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/60">
                 Role selection
               </span>
-              <span className="text-xs text-white/30">
+              <span className="text-xs text-ink-on-bright/45">
                 {universe.name} roles
               </span>
             </div>
@@ -203,7 +240,7 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
             </div>
 
             {errors.role && (
-              <p className="mt-2 text-xs font-semibold tracking-[0.04em] text-rose-300">
+              <p className="mt-2 text-xs font-semibold tracking-[0.04em] text-rose-700">
                 {errors.role}
               </p>
             )}
@@ -214,22 +251,34 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
       <aside className="space-y-4">
         <PoolPreview />
 
-        <div
-          className="relative overflow-hidden rounded-3xl border border-white/10 p-7 sm:p-8"
-          style={{
-            backgroundImage: `linear-gradient(150deg, ${accent}22 0%, rgba(255,255,255,0.02) 55%, ${accent}0d 100%)`,
-          }}
-        >
+        <div className="surface-bright relative overflow-hidden rounded-[2rem] p-7 sm:p-8">
           <div
-            className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full blur-[60px]"
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full opacity-45 blur-[60px]"
             style={{ background: accent }}
           />
 
-          <p className="relative font-display text-[0.62rem] font-bold tracking-[0.28em] text-white/35 uppercase">
-            How this mode plays out
-          </p>
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
+            <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-ink-on-bright/45">
+              How this mode plays out
+            </p>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.12em] ${
+                modeLocked
+                  ? "border-amber-600/25 bg-amber-50/90 text-amber-950"
+                  : "border-emerald-600/20 bg-emerald-50/90 text-emerald-900"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  modeLocked ? "bg-amber-500" : "bg-emerald-500"
+                }`}
+              />
+              {modeLocked ? "Coming soon" : "Playable now"}
+            </span>
+          </div>
 
-          <h3 className="relative mt-4 font-display text-2xl font-extrabold uppercase tracking-[0.02em] text-white">
+          <h3 className="relative mt-4 font-display text-2xl font-extrabold uppercase tracking-[0.02em] text-ink-on-bright">
             {mode.name}
           </h3>
 
@@ -252,18 +301,23 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
               }`,
             ].map((line) => (
               <li key={line} className="flex items-start gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" />
-                <span className="text-sm text-white/60">{line}</span>
+                <span
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ background: accent }}
+                />
+                <span className="text-sm leading-relaxed text-ink-on-bright/65">
+                  {line}
+                </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-3xl border border-dashed border-amber-300/25 bg-amber-300/[0.04] p-6">
-          <p className="font-display text-[0.62rem] font-bold tracking-[0.28em] text-amber-200/80 uppercase">
+        <div className="rounded-[2rem] border border-amber-600/20 bg-amber-50/80 p-6">
+          <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-amber-900">
             Not in this mode
           </p>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/45">
+          <ul className="mt-4 space-y-2.5 text-sm text-amber-950/70">
             {[
               isLocal ? null : "Player 2 name",
               isCpu ? null : "CPU difficulty",
@@ -273,7 +327,7 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
               .filter(Boolean)
               .map((line) => (
                 <li key={line as string} className="flex items-center gap-2.5">
-                  <span className="h-1 w-1 rounded-full bg-white/25" />
+                  <span className="h-1 w-1 rounded-full bg-amber-800/40" />
                   {line as string}
                 </li>
               ))}
@@ -300,16 +354,16 @@ function RoleChip({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold tracking-[0.08em] uppercase transition-all duration-200 ${
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-all duration-200 ${
         selected
-          ? "text-white"
-          : "border-white/10 bg-white/[0.025] text-white/45 hover:border-white/25 hover:text-white/80"
+          ? "text-ink-on-bright"
+          : "border-ink-on-bright/10 bg-white/65 text-ink-on-bright/55 hover:border-brand-violet/30 hover:bg-white hover:text-ink-on-bright"
       }`}
       style={
         selected
           ? {
               borderColor: `${accent}99`,
-              background: `${accent}26`,
+              background: `${accent}1f`,
               boxShadow: `0 10px 26px -18px ${accent}`,
             }
           : undefined

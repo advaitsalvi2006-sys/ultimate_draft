@@ -44,8 +44,13 @@ function getModePattern(index: number): CSSProperties {
 
 export function ModeSelector() {
   const { setup, update } = useDraftSetup();
-  const selected =
-    DRAFT_MODES.find((mode) => mode.id === setup.mode) ?? DRAFT_MODES[0];
+  const selectedMode =
+    DRAFT_MODES.find(
+      (mode) => mode.id === setup.mode && mode.status === "available",
+    ) ?? DRAFT_MODES[0];
+  const unavailableMode = DRAFT_MODES.find(
+    (mode) => mode.id === setup.mode && mode.status !== "available",
+  );
   const requiresFranchise = universeRequiresFranchise(setup.universe);
   const stepLabel = requiresFranchise ? "Step 03 · Mode" : "Step 02 · Mode";
   const availableCount = DRAFT_MODES.filter(
@@ -76,6 +81,16 @@ export function ModeSelector() {
         </div>
       </div>
 
+      {unavailableMode && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-600/25 bg-amber-50/90 px-5 py-4 text-sm font-semibold text-amber-950"
+        >
+          {unavailableMode.name} is coming soon and cannot be used. Choose Local
+          1v1 or Play vs CPU to continue.
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[1.45fr_0.85fr] lg:items-start">
         <div className="grid gap-4 sm:grid-cols-2">
           {DRAFT_MODES.map((mode, index) => (
@@ -83,13 +98,13 @@ export function ModeSelector() {
               key={mode.id}
               mode={mode}
               index={index}
-              selected={mode.id === setup.mode}
+              selected={mode.status === "available" && mode.id === setup.mode}
               onSelect={() => update({ mode: mode.id })}
             />
           ))}
         </div>
 
-        <ModeDetail mode={selected} />
+        <ModeDetail mode={selectedMode} />
       </div>
     </section>
   );
@@ -276,7 +291,7 @@ function ModeDetail({ mode }: { mode: DraftMode }) {
 
   return (
     <aside
-      aria-label={`Selected mode: ${mode.name}`}
+      aria-label={`Mode details: ${mode.name}`}
       className="surface-bright relative overflow-hidden rounded-[2rem] p-6 sm:p-7 lg:sticky lg:top-24"
     >
       <div
@@ -304,7 +319,7 @@ function ModeDetail({ mode }: { mode: DraftMode }) {
           {mode.short}
         </span>
         <span className="font-display text-[0.6rem] font-bold uppercase tracking-[0.22em] text-ink-on-bright/45">
-          Current mode
+          Mode details
         </span>
       </div>
 

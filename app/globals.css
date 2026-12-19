@@ -256,6 +256,11 @@
     outline-offset: 3px;
     box-shadow: 0 0 0 5px var(--ud-focus-ring);
   }
+
+  .surface-bright :focus-visible {
+    outline-color: #4c25d8;
+    box-shadow: 0 0 0 5px rgba(76, 37, 216, 0.18);
+  }
 }
 
 @utility gradient-text {
