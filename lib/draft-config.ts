@@ -1,3 +1,6 @@
+import type { FranchiseId } from "@/lib/catalog/types";
+import { FRANCHISE_MAP } from "@/lib/catalog/franchises";
+import { getFranchiseReadiness } from "@/lib/catalog/roster";
 import type { DraftModeId } from "@/lib/draft-modes";
 import { DRAFT_MODE_MAP } from "@/lib/draft-modes";
 import type { UniverseId } from "@/lib/universes";
@@ -10,6 +13,7 @@ export type RoleChoice = "any" | string;
 
 export type DraftSetup = {
   universe: UniverseId;
+  franchiseId?: FranchiseId;
   mode: DraftModeId;
   player1Name: string;
   player2Name: string;
@@ -21,7 +25,10 @@ export type DraftSetup = {
 };
 
 export type DraftSetupErrors = Partial<
-  Record<"player1Name" | "player2Name" | "mode" | "passes" | "role", string>
+  Record<
+    "player1Name" | "player2Name" | "mode" | "passes" | "role" | "franchiseId",
+    string
+  >
 >;
 
 export const CPU_DIFFICULTIES: {
@@ -116,6 +123,16 @@ export function isRoleValid(universe: UniverseId, role: RoleChoice): boolean {
   return availableRoles(universe).includes(role);
 }
 
+export function isFranchiseValidForUniverse(
+  universe: UniverseId,
+  franchiseId: FranchiseId,
+): boolean {
+  const franchise = FRANCHISE_MAP[franchiseId];
+  if (!franchise) return false;
+  if (franchise.universeId !== universe) return false;
+  return getFranchiseReadiness(franchiseId).status !== "unpopulated";
+}
+
 export function validateDraftSetup(setup: DraftSetup): DraftSetupErrors {
   const errors: DraftSetupErrors = {};
   const mode = DRAFT_MODE_MAP[setup.mode];
@@ -140,12 +157,26 @@ export function validateDraftSetup(setup: DraftSetup): DraftSetupErrors {
     errors.role = "That role does not exist in the selected universe.";
   }
 
+  if (setup.franchiseId !== undefined) {
+    const franchise = FRANCHISE_MAP[setup.franchiseId];
+
+    if (!franchise) {
+      errors.franchiseId = "That franchise does not exist.";
+    } else if (franchise.universeId !== setup.universe) {
+      errors.franchiseId =
+        "That franchise does not belong to the selected universe.";
+    } else if (getFranchiseReadiness(setup.franchiseId).status === "unpopulated") {
+      errors.franchiseId = "That franchise has no draftable characters yet.";
+    }
+  }
+
   return errors;
 }
 
 export type DraftConfig = {
   version: 1;
   universe: UniverseId;
+  franchiseId?: FranchiseId;
   mode: DraftModeId;
   players: {
     one: string;
@@ -166,6 +197,9 @@ export function buildDraftConfig(setup: DraftSetup): DraftConfig {
   return {
     version: 1,
     universe: setup.universe,
+    ...(setup.franchiseId !== undefined
+      ? { franchiseId: setup.franchiseId }
+      : {}),
     mode: setup.mode,
     players: {
       one: setup.player1Name.trim(),

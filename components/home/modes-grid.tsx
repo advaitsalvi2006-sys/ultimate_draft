@@ -10,69 +10,16 @@ import {
   UsersGlyph,
 } from "@/components/ui/glyphs";
 import { Pill, SectionHeading } from "@/components/ui/primitives";
+import { HOME_GAME_MODES } from "@/lib/home-modes";
 
-const HOME_GAME_MODES = [
-  {
-    id: "local",
-    name: "Local 1v1",
-    description:
-      "Two players share one screen, draft alternating turns and settle the roster head to head.",
-    accent: "#22d3ee",
-    status: "available" as const,
-    href: "/draft?mode=local",
-    Glyph: UsersGlyph,
-  },
-  {
-    id: "cpu",
-    name: "Play Against CPU",
-    description:
-      "Face Ultimate CPU at Easy, Medium or Hard and watch three distinct strategies take their turns.",
-    accent: "#f5a524",
-    status: "available" as const,
-    href: "/draft?mode=cpu",
-    Glyph: CpuGlyph,
-  },
-  {
-    id: "online",
-    name: "Online Multiplayer",
-    description:
-      "Real-time drafting with accounts, presence and synchronized turns is planned for a future release.",
-    accent: "#a855f7",
-    status: "coming-soon" as const,
-    href: null,
-    Glyph: GlobeGlyph,
-  },
-  {
-    id: "tournament",
-    name: "Tournament",
-    description:
-      "Seeded brackets, tiebreakers and multi-round competition are planned for a future release.",
-    accent: "#e879f9",
-    status: "coming-soon" as const,
-    href: null,
-    Glyph: TrophyGlyph,
-  },
-  {
-    id: "random",
-    name: "Random Draft",
-    description:
-      "A fully automated draft format that assigns both rosters from the machine is coming soon.",
-    accent: "#38bdf8",
-    status: "coming-soon" as const,
-    href: null,
-    Glyph: BoltGlyph,
-  },
-  {
-    id: "auction",
-    name: "Auction Draft",
-    description:
-      "Shared budgets, rising bids and roster risk are planned once the competitive foundation is stable.",
-    accent: "#fb923c",
-    status: "coming-soon" as const,
-    href: null,
-    Glyph: ClapperGlyph,
-  },
-];
+const MODE_GLYPHS = {
+  users: UsersGlyph,
+  cpu: CpuGlyph,
+  globe: GlobeGlyph,
+  trophy: TrophyGlyph,
+  bolt: BoltGlyph,
+  clapper: ClapperGlyph,
+} as const;
 
 export function ModesGrid() {
   return (
@@ -94,7 +41,7 @@ export function ModesGrid() {
 
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {HOME_GAME_MODES.map((mode) => {
-            const Glyph = mode.Glyph;
+            const Glyph = MODE_GLYPHS[mode.glyph];
             const available = mode.status === "available";
 
             return (

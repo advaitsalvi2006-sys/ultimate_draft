@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/glyphs";
 import { Pill } from "@/components/ui/primitives";
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
+import { getUniverseRosterSummary } from "@/lib/catalog/stats";
 import { SELECTABLE_UNIVERSES, UNIVERSES, type Universe } from "@/lib/universes";
 
 const GLYPHS = {
@@ -234,7 +235,9 @@ function UniverseDetail({ universe }: { universe: Universe }) {
         )}
       </div>
 
-      <p className="relative mt-7 text-xs text-white/35">{universe.roster}</p>
+      <p className="relative mt-7 text-xs text-white/35">
+        {getUniverseRosterSummary(universe.id)}
+      </p>
     </aside>
   );
 }

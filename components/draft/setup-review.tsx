@@ -5,24 +5,37 @@ import { useState } from "react";
 import Link from "next/link";
 
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
+import { PoolPreview } from "@/components/draft/pool-preview";
 import { ArrowGlyph, CheckGlyph } from "@/components/ui/glyphs";
 import { Pill } from "@/components/ui/primitives";
+import { FRANCHISE_MAP } from "@/lib/catalog/franchises";
 import {
   CHARACTER_CATEGORIES,
   CPU_DIFFICULTIES,
+  buildDraftConfig,
   serializeDraftConfig,
 } from "@/lib/draft-config";
+import { getDraftPoolPreview } from "@/lib/draft-pool-preview";
+import { isFranchiseSelectionComplete } from "@/lib/draft-franchise";
 import { DRAFT_MODE_MAP } from "@/lib/draft-modes";
 import { UNIVERSE_MAP } from "@/lib/universes";
 
 export function SetupReview() {
-  const { setup, errors, validate } = useDraftSetup();
+  const { setup, errors } = useDraftSetup();
   const [copied, setCopied] = useState(false);
 
   const universe = UNIVERSE_MAP[setup.universe];
+  const franchise = setup.franchiseId
+    ? FRANCHISE_MAP[setup.franchiseId]
+    : undefined;
   const mode = DRAFT_MODE_MAP[setup.mode];
   const payload = serializeDraftConfig(setup);
-  const hasErrors = Object.keys(validate()).length > 0;
+  const preview = getDraftPoolPreview(buildDraftConfig(setup));
+  const franchiseReady = isFranchiseSelectionComplete(setup);
+  const hasErrors =
+    !franchiseReady ||
+    Object.keys(errors).length > 0 ||
+    !preview.isSufficient;
 
   const rows = [
     {
@@ -33,6 +46,15 @@ export function SetupReview() {
           ? "Every supported universe in the pool"
           : `${universe.roles.length} roles available`,
     },
+    ...(franchise
+      ? [
+          {
+            label: "Franchise",
+            value: franchise.name,
+            detail: "Scoped draft pool",
+          },
+        ]
+      : []),
     {
       label: "Mode",
       value: mode.name,
@@ -133,12 +155,23 @@ export function SetupReview() {
           </dl>
         </div>
 
-        {hasErrors && (
+        <PoolPreview />
+
+        {(Object.keys(errors).length > 0 || !franchiseReady) && (
           <div className="rounded-3xl border border-rose-400/25 bg-rose-500/[0.06] p-6">
             <p className="font-display text-[0.62rem] font-bold uppercase tracking-[0.28em] text-rose-200/90 uppercase">
               Fix before the draft
             </p>
             <ul className="mt-4 space-y-2.5">
+              {!franchiseReady && (
+                <li className="flex items-start gap-3">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
+                  <span className="text-sm text-white/70">
+                    Pick an available {universe.name} franchise before entering
+                    the arena.
+                  </span>
+                </li>
+              )}
               {Object.entries(errors).map(([field, message]) => (
                 <li key={field} className="flex items-start gap-3">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-300" />
@@ -183,18 +216,28 @@ export function SetupReview() {
             </p>
             <p className="mt-3 text-sm leading-relaxed text-white/55">
               The arena reads this payload, builds the character pool for the
-              universe and hands the board to the chosen mode. Everything you
-              locked above carries straight into the first pick.
+              selected universe and franchise scope, and hands the board to the
+              chosen mode. Everything you locked above carries straight into the
+              first pick.
             </p>
 
-            <Link
-              href="/arena"
-              className="group mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-7 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
-            >
-              <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-              <span className="relative z-10">Enter the Draft Arena</span>
-              <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
+            {hasErrors ? (
+              <span
+                aria-disabled="true"
+                className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-7 text-sm font-bold uppercase tracking-[0.1em] text-amber-100/70"
+              >
+                Resolve setup to enter
+              </span>
+            ) : (
+              <Link
+                href="/arena"
+                className="group relative mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-7 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                <span className="relative z-10">Enter the Draft Arena</span>
+                <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            )}
           </div>
 
         <div className="rounded-3xl border border-white/8 bg-white/[0.02] p-6">
@@ -203,7 +246,7 @@ export function SetupReview() {
           </p>
             <ol className="mt-4 space-y-3 text-sm text-white/50">
               {[
-                "The arena opens this payload and builds the pool for the universe.",
+                "The arena opens this payload and builds the pool for the selected universe and franchise scope.",
                 "The mode decides who picks next. Rules carry over unchanged.",
                 "Team size, passes, category and role all control the draft itself.",
               ].map((line, index) => (

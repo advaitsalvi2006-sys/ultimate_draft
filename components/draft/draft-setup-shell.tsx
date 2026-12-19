@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { FranchiseSelector } from "@/components/draft/franchise-selector";
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
 import { ModeSelector } from "@/components/draft/mode-selector";
 import { SetupReview } from "@/components/draft/setup-review";
@@ -10,32 +11,69 @@ import { SetupRules } from "@/components/draft/setup-rules";
 import { UniverseSelector } from "@/components/draft/universe-selector";
 import { ArrowGlyph, CheckGlyph } from "@/components/ui/glyphs";
 import { Eyebrow } from "@/components/ui/primitives";
+import {
+  isFranchiseSelectionComplete,
+  universeRequiresFranchise,
+} from "@/lib/draft-franchise";
+import { buildDraftConfig } from "@/lib/draft-config";
+import { getDraftPoolPreview } from "@/lib/draft-pool-preview";
 import { DRAFT_MODE_MAP } from "@/lib/draft-modes";
 import { UNIVERSE_MAP } from "@/lib/universes";
 
-type StepId = "universe" | "mode" | "rules" | "review";
+type StepId = "universe" | "franchise" | "mode" | "rules" | "review";
 
 const STEPS: { id: StepId; label: string; caption: string }[] = [
   { id: "universe", label: "Universe", caption: "Choose the pool" },
+  { id: "franchise", label: "Franchise", caption: "Pick the roster" },
   { id: "mode", label: "Mode", caption: "Choose the format" },
   { id: "rules", label: "Rules", caption: "Name the players" },
   { id: "review", label: "Review", caption: "Lock the board" },
 ];
 
 export function DraftSetupShell() {
-  const { setup, validate } = useDraftSetup();
-  const [step, setStep] = useState<StepId>("universe");
+  const { setup, errors, validate } = useDraftSetup();
+  const [step, setStep] = useState<StepId>(() =>
+    universeRequiresFranchise(setup.universe) ? "franchise" : "universe",
+  );
   const [showErrors, setShowErrors] = useState(false);
 
   const universe = UNIVERSE_MAP[setup.universe];
   const mode = DRAFT_MODE_MAP[setup.mode];
-  const stepIndex = STEPS.findIndex((entry) => entry.id === step);
+  const requiresFranchise = universeRequiresFranchise(setup.universe);
+  const steps = requiresFranchise
+    ? STEPS
+    : STEPS.filter((entry) => entry.id !== "franchise");
+  const activeStep: StepId =
+    step === "franchise" && !requiresFranchise ? "mode" : step;
+  const stepIndex = steps.findIndex((entry) => entry.id === activeStep);
+  const franchiseReady = isFranchiseSelectionComplete(setup);
+  const config = useMemo(() => buildDraftConfig(setup), [setup]);
+  const poolPreview = useMemo(() => getDraftPoolPreview(config), [config]);
+  const hasErrors = Object.keys(errors).length > 0;
 
   function goTo(next: StepId) {
+    const franchiseIndex = steps.findIndex((entry) => entry.id === "franchise");
+    const nextIndex = steps.findIndex((entry) => entry.id === next);
+
+    if (
+      franchiseIndex !== -1 &&
+      nextIndex > franchiseIndex &&
+      !franchiseReady
+    ) {
+      setShowErrors(true);
+      setStep("franchise");
+      return;
+    }
+
     if (next === "review") {
       const result = validate();
       setShowErrors(true);
       if (Object.keys(result).length > 0) {
+        setStep("rules");
+        return;
+      }
+
+      if (!poolPreview.isSufficient) {
         setStep("rules");
         return;
       }
@@ -95,15 +133,20 @@ export function DraftSetupShell() {
             <span className="gradient-text block">before the first pick</span>
           </h1>
           <p className="mt-6 text-balance-tight text-base leading-relaxed text-white/55 sm:text-lg">
-            Pick a universe, choose how the draft runs, then lock the rules.
-            Every choice here carries straight into the Draft Arena.
+            Pick a universe and a franchise when the universe requires one,
+            choose how the draft runs, then lock the rules. Every choice here
+            carries straight into the Draft Arena.
           </p>
         </div>
 
         <nav aria-label="Setup steps" className="mt-12">
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((entry, index) => {
-              const active = entry.id === step;
+          <ol
+            className={`grid gap-3 sm:grid-cols-2 ${
+              requiresFranchise ? "lg:grid-cols-5" : "lg:grid-cols-4"
+            }`}
+          >
+            {steps.map((entry, index) => {
+              const active = entry.id === activeStep;
               const done = index < stepIndex;
 
               return (
@@ -154,16 +197,19 @@ export function DraftSetupShell() {
         </nav>
 
         <div className="mt-10">
-          {step === "universe" && <UniverseSelector />}
-          {step === "mode" && <ModeSelector />}
-          {step === "rules" && <SetupRules showErrors={showErrors} />}
-          {step === "review" && <SetupReview />}
+          {activeStep === "universe" && <UniverseSelector />}
+          {activeStep === "franchise" && requiresFranchise && (
+            <FranchiseSelector showErrors={showErrors} />
+          )}
+          {activeStep === "mode" && <ModeSelector />}
+          {activeStep === "rules" && <SetupRules showErrors={showErrors} />}
+          {activeStep === "review" && <SetupReview />}
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-white/8 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
-            onClick={() => goTo(STEPS[Math.max(0, stepIndex - 1)].id)}
+            onClick={() => goTo(steps[Math.max(0, stepIndex - 1)].id)}
             disabled={stepIndex === 0}
             className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/14 bg-white/[0.045] px-7 text-sm font-bold tracking-[0.08em] text-white uppercase backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:translate-y-0"
           >
@@ -171,23 +217,29 @@ export function DraftSetupShell() {
             Back
           </button>
 
-          {step !== "review" ? (
+          {activeStep !== "review" ? (
             <button
               type="button"
-              onClick={() => goTo(STEPS[Math.min(STEPS.length - 1, stepIndex + 1)].id)}
+              onClick={() =>
+                goTo(steps[Math.min(steps.length - 1, stepIndex + 1)].id)
+              }
               className="group relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-8 text-sm font-bold tracking-[0.08em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
             >
               <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               <span className="relative z-10">
-                {step === "universe"
-                  ? "Continue to modes"
-                  : step === "mode"
-                    ? "Continue to rules"
-                    : "Review the setup"}
+                {activeStep === "universe"
+                  ? requiresFranchise
+                    ? "Continue to franchises"
+                    : "Continue to modes"
+                  : activeStep === "franchise"
+                    ? "Continue to modes"
+                    : activeStep === "mode"
+                      ? "Continue to rules"
+                      : "Review the setup"}
               </span>
               <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
-          ) : (
+          ) : poolPreview.isSufficient && !hasErrors && franchiseReady ? (
             <Link
               href="/arena"
               className="group relative inline-flex min-h-12 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-8 text-sm font-bold tracking-[0.08em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
@@ -196,6 +248,14 @@ export function DraftSetupShell() {
               <span className="relative z-10">Enter the Draft Arena</span>
               <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-8 text-sm font-bold tracking-[0.08em] text-amber-100/70 uppercase"
+            >
+              Resolve pool to continue
+            </button>
           )}
         </div>
       </div>

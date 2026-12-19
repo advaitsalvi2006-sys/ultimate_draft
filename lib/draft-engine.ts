@@ -1,6 +1,7 @@
 import type { DraftConfig } from "@/lib/draft-config";
+import { resolveDraftCharacterPool } from "@/lib/catalog/scope";
 import type { Character } from "@/lib/characters/types";
-import { charactersForUniverse, getCharacter } from "@/lib/characters";
+import { getCharacter } from "@/lib/characters";
 import { buildTeamSlots } from "@/lib/draft-roles";
 import type { UniverseId } from "@/lib/universes";
 
@@ -100,9 +101,10 @@ export function createDraftState(
   const universe = config.universe;
   const lockedRole = config.rules.role === "any" ? null : config.rules.role;
   const pool = shuffle(
-    charactersForUniverse(universe, config.rules.category).map(
-      (character) => character.id,
-    ),
+    resolveDraftCharacterPool(
+      { universe, franchiseId: config.franchiseId },
+      config.rules.category,
+    ).map((character) => character.id),
     random,
   );
 

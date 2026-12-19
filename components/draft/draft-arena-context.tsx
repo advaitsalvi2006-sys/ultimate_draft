@@ -25,6 +25,10 @@ import {
   restartDraft,
 } from "@/lib/draft-engine";
 import {
+  getDraftPoolPreview,
+  type DraftPoolPreview,
+} from "@/lib/draft-pool-preview";
+import {
   readStoredDraft,
   subscribeDraftStorage,
   writeStoredDraft,
@@ -117,6 +121,7 @@ type DraftArenaContextValue = {
   ready: boolean;
   config: DraftConfig;
   errors: DraftSetupErrors;
+  poolPreview: DraftPoolPreview;
   start: () => void;
   assign: (slotId: string) => void;
   pass: () => void;
@@ -127,7 +132,7 @@ type DraftArenaContextValue = {
 const DraftArenaContext = createContext<DraftArenaContextValue | null>(null);
 
 export function draftSignature(config: DraftConfig): string {
-  return [
+  const signature = [
     config.universe,
     config.mode,
     config.players.one,
@@ -138,12 +143,17 @@ export function draftSignature(config: DraftConfig): string {
     config.rules.category,
     config.rules.role,
   ].join("|");
+
+  return config.franchiseId !== undefined
+    ? `${signature}|franchise:${config.franchiseId}`
+    : signature;
 }
 
 export function DraftArenaProvider({ children }: { children: ReactNode }) {
   const { setup } = useDraftSetup();
   const config = useMemo(() => buildDraftConfig(setup), [setup]);
   const errors = useMemo(() => validateDraftSetup(setup), [setup]);
+  const poolPreview = useMemo(() => getDraftPoolPreview(config), [config]);
   const signature = useMemo(() => draftSignature(config), [config]);
 
   const arena = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -160,9 +170,12 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const activeDraft =
-    arena.signature === signature && arena.signature ? arena.draft : null;
-  const activeResult =
-    arena.signature === signature && arena.signature ? arena.result : null;
+    arena.draft &&
+    arena.signature === signature &&
+    draftSignature(arena.draft.config) === signature
+      ? arena.draft
+      : null;
+  const activeResult = activeDraft ? arena.result : null;
 
   useEffect(() => {
     if (!activeDraft) return;
@@ -339,6 +352,22 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
   }, [activeDraft, signature]);
 
   const start = useCallback(() => {
+    const firstError = Object.values(errors)[0];
+
+    if (firstError) {
+      update({ error: firstError });
+      return;
+    }
+
+    if (!poolPreview.isSufficient) {
+      update({
+        error:
+          poolPreview.reason ??
+          "The selected pool cannot satisfy the draft requirements.",
+      });
+      return;
+    }
+
     const state = createDraftState(config);
     const nextSignature = draftSignature(config);
 
@@ -353,7 +382,7 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
       state,
       result: null,
     });
-  }, [config]);
+  }, [config, errors, poolPreview]);
 
   const assign = useCallback(
     (slotId: string) => {
@@ -415,6 +444,22 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const restart = useCallback(() => {
+    const firstError = Object.values(errors)[0];
+
+    if (firstError) {
+      update({ error: firstError });
+      return;
+    }
+
+    if (!poolPreview.isSufficient) {
+      update({
+        error:
+          poolPreview.reason ??
+          "The selected pool cannot satisfy the draft requirements.",
+      });
+      return;
+    }
+
     const current = getSnapshot().draft;
     const state = current ? restartDraft(current) : createDraftState(config);
     const nextSignature = current
@@ -432,7 +477,7 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
       state,
       result: null,
     });
-  }, [config]);
+  }, [config, errors, poolPreview]);
 
   const clearError = useCallback(() => update({ error: null }), []);
 
@@ -444,6 +489,7 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
       ready: arena.ready,
       config,
       errors,
+      poolPreview,
       start,
       assign,
       pass,
@@ -457,6 +503,7 @@ export function DraftArenaProvider({ children }: { children: ReactNode }) {
       arena.ready,
       config,
       errors,
+      poolPreview,
       start,
       assign,
       pass,

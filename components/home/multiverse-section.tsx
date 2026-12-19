@@ -2,9 +2,12 @@ import Link from "next/link";
 
 import { ArrowGlyph, SparkGlyph } from "@/components/ui/glyphs";
 import { Eyebrow } from "@/components/ui/primitives";
-import { UNIVERSES } from "@/lib/universes";
+import { getCatalogReadySummary } from "@/lib/catalog/stats";
+import { UNIVERSES, universeDraftHref } from "@/lib/universes";
 
 export function MultiverseSection() {
+  const readySummary = getCatalogReadySummary();
+
   return (
     <section id="multiverse" className="relative py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -24,23 +27,22 @@ export function MultiverseSection() {
               </h2>
 
               <p className="mt-6 max-w-xl text-balance-tight text-lg leading-relaxed text-white/60">
-                Why pick one world? Pull from all six at once and assemble the
-                most unreasonable team the draft board has ever seen. Ratings
-                are normalised per universe, so nobody wins by default.
+                Why pick one world? Pull from all {UNIVERSES.length} at once and
+                assemble the most unreasonable team the draft board has ever
+                seen. Every fighter is scored on the same eight stats and role
+                weights, so universe choice never changes the math.
               </p>
 
               <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Link
-                  href="/draft?universe=multiverse"
+                  href={universeDraftHref("multiverse")}
                   className="group relative inline-flex min-h-14 items-center justify-center gap-2.5 overflow-hidden rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-9 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_18px_50px_-16px_rgba(139,92,246,0.95)] transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <span className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/28 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                   <span className="relative z-10">Enter the multiverse</span>
                   <ArrowGlyph className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
-                <span className="text-xs text-white/35">
-                  All 240 fighters are ready to draft.
-                </span>
+                <span className="text-xs text-white/35">{readySummary}</span>
               </div>
             </div>
 

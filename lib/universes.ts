@@ -24,8 +24,27 @@ export type Universe = {
     | "pad"
     | "layers";
   roles: string[];
-  roster: string;
 };
+
+export const FRANCHISE_SELECTION_UNIVERSES = [
+  "anime",
+  "cartoons",
+  "movies",
+  "games",
+] as const;
+
+export type FranchiseSelectionUniverseId =
+  (typeof FRANCHISE_SELECTION_UNIVERSES)[number];
+
+export function universeRequiresFranchise(
+  universe: UniverseId,
+): universe is FranchiseSelectionUniverseId {
+  return (FRANCHISE_SELECTION_UNIVERSES as readonly string[]).includes(universe);
+}
+
+export function universeDraftHref(universe: UniverseId): string {
+  return `/draft?universe=${universe}`;
+}
 
 export const UNIVERSES: Universe[] = [
   {
@@ -39,7 +58,6 @@ export const UNIVERSES: Universe[] = [
     accent2: "#f97316",
     glyph: "shield",
     roles: ["Captain", "Heavy", "Bruiser", "Speedster", "Tech", "Support"],
-    roster: "40 characters ready to draft",
   },
   {
     id: "dc",
@@ -52,7 +70,6 @@ export const UNIVERSES: Universe[] = [
     accent2: "#38bdf8",
     glyph: "bolt",
     roles: ["Captain", "Justice", "Speedster", "Tank", "Support", "Mystic"],
-    roster: "40 characters ready to draft",
   },
   {
     id: "anime",
@@ -65,7 +82,6 @@ export const UNIVERSES: Universe[] = [
     accent2: "#d946ef",
     glyph: "spark",
     roles: ["Captain", "Jutsu", "Taijutsu", "Summon", "Support", "Tank"],
-    roster: "40 characters ready to draft",
   },
   {
     id: "cartoons",
@@ -78,7 +94,6 @@ export const UNIVERSES: Universe[] = [
     accent2: "#facc15",
     glyph: "bubbles",
     roles: ["Captain", "Wildcard", "Gadget", "Tank", "Support", "Healer"],
-    roster: "40 characters ready to draft",
   },
   {
     id: "movies",
@@ -91,7 +106,6 @@ export const UNIVERSES: Universe[] = [
     accent2: "#a855f7",
     glyph: "clapper",
     roles: ["Captain", "Lead", "Antagonist", "Tank", "Support", "Healer"],
-    roster: "40 characters ready to draft",
   },
   {
     id: "games",
@@ -104,7 +118,6 @@ export const UNIVERSES: Universe[] = [
     accent2: "#22d3ee",
     glyph: "pad",
     roles: ["Captain", "Pro", "Tank", "Support", "Healer", "Boss"],
-    roster: "40 characters ready to draft",
   },
 ];
 
@@ -120,12 +133,11 @@ export const MULTIVERSE: Universe = {
   short: "MVX",
   tagline: "Every universe, one roster",
   description:
-    "No borders, no favourites. Draw from all six supported universes at once and assemble the most unreasonable team the draft board has ever seen. Ratings stay normalised per universe, so nobody wins by default.",
+    "No borders, no favourites. Draw from all six supported universes at once and assemble the most unreasonable team the draft board has ever seen. Every fighter is scored on the same eight stats and role weights, so universe choice never changes the math.",
   accent: "#06b6d4",
   accent2: "#a78bfa",
   glyph: "layers",
   roles: MULTIVERSE_ROLES,
-  roster: "240 characters across six universes",
 };
 
 export const SELECTABLE_UNIVERSES: Universe[] = [...UNIVERSES, MULTIVERSE];

@@ -3,8 +3,13 @@ import Link from "next/link";
 import { DraftBoardVisual } from "@/components/home/draft-board-visual";
 import { ArrowGlyph } from "@/components/ui/glyphs";
 import { Eyebrow } from "@/components/ui/primitives";
+import { getCatalogStats } from "@/lib/catalog/stats";
+import { CPU_DIFFICULTIES } from "@/lib/draft-config";
+import { SELECTABLE_UNIVERSES } from "@/lib/universes";
 
 export function Hero() {
+  const catalogStats = getCatalogStats();
+
   return (
     <section id="top" className="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
       <div className="pointer-events-none absolute inset-0 -z-20 bg-void" />
@@ -49,9 +54,18 @@ export function Hero() {
 
           <dl className="mx-auto mt-14 grid max-w-xl grid-cols-3 gap-4 border-t border-white/8 pt-8 lg:mx-0">
             {[
-              { value: "7", label: "Draft pools" },
-              { value: "240", label: "Fighters" },
-              { value: "3", label: "CPU levels" },
+              {
+                value: SELECTABLE_UNIVERSES.length,
+                label: "Draft pools",
+              },
+              {
+                value: catalogStats.canonicalCount,
+                label: "Canonical fighters",
+              },
+              {
+                value: CPU_DIFFICULTIES.length,
+                label: "CPU levels",
+              },
             ].map((stat) => (
               <div key={stat.label}>
                 <dt className="font-display text-2xl font-extrabold tracking-wide text-white sm:text-3xl">

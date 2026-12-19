@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { LogoMark } from "@/components/brand/logo";
-import { UNIVERSES } from "@/lib/universes";
+import { UNIVERSES, universeDraftHref } from "@/lib/universes";
 
 export function SiteFooter() {
   const pathname = usePathname();
@@ -36,17 +36,17 @@ export function SiteFooter() {
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
               {UNIVERSES.map((universe) => (
                 <li key={universe.id}>
-                  <a
-                    href={sectionHref("#universes")}
+                  <Link
+                    href={universeDraftHref(universe.id)}
                     className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                   >
                     {universe.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
               <li>
                 <Link
-                  href="/draft?universe=multiverse"
+                  href={universeDraftHref("multiverse")}
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >
                   Multiverse
@@ -98,6 +98,14 @@ export function SiteFooter() {
                   className="text-sm text-white/55 transition-colors hover:text-cyan-200"
                 >
                   Draft setup
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/arena"
+                  className="text-sm text-white/55 transition-colors hover:text-cyan-200"
+                >
+                  Draft Arena
                 </Link>
               </li>
               <li>

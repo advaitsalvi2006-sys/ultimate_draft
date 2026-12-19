@@ -8,7 +8,8 @@ import { CharacterCard } from "@/components/arena/character-card";
 import { TeamPanel } from "@/components/arena/team-panel";
 import { ArrowGlyph, CheckGlyph, CpuGlyph, TrophyGlyph } from "@/components/ui/glyphs";
 import { Eyebrow, Pill } from "@/components/ui/primitives";
-import { CHARACTER_CATEGORIES } from "@/lib/draft-config";
+import { FRANCHISE_MAP } from "@/lib/catalog/franchises";
+import { CHARACTER_CATEGORIES, CPU_DIFFICULTIES } from "@/lib/draft-config";
 import type { DraftPlayerId } from "@/lib/draft-engine";
 import {
   assignableSlots,
@@ -92,14 +93,34 @@ function ProgressBar({
 }
 
 export function ArenaShell() {
-  const { draft, error, ready, config, errors, start, assign, pass, restart } =
-    useDraftArena();
+  const {
+    draft,
+    error,
+    ready,
+    config,
+    errors,
+    poolPreview,
+    start,
+    assign,
+    pass,
+    restart,
+  } = useDraftArena();
 
   const universe = UNIVERSE_MAP[config.universe];
   const mode = DRAFT_MODE_MAP[config.mode];
   const categoryLabel =
     CHARACTER_CATEGORIES.find((item) => item.id === config.rules.category)
       ?.label ?? "All";
+  const franchiseName = config.franchiseId
+    ? (FRANCHISE_MAP[config.franchiseId]?.name ?? config.franchiseId)
+    : null;
+  const scopeName = franchiseName
+    ? `${universe.name} · ${franchiseName}`
+    : universe.name;
+  const cpuDifficultyLabel = config.cpu
+    ? (CPU_DIFFICULTIES.find((item) => item.id === config.cpu?.difficulty)
+        ?.label ?? config.cpu.difficulty)
+    : null;
 
   const seat = draft ? SEAT_ACCENT[draft.currentPlayer] : SEAT_ACCENT.player1;
   const character = draft ? currentCharacter(draft) : null;
@@ -117,7 +138,8 @@ export function ArenaShell() {
     [cpuThinking, draft],
   );
 
-  const setupBlocked = Object.keys(errors).length > 0;
+  const setupBlocked =
+    Object.keys(errors).length > 0 || !poolPreview.isSufficient;
 
   const filled = draft ? filledSlots(draft) : 0;
   const slots = draft ? totalSlots(draft) : config.rules.teamSize * 2;
@@ -159,8 +181,16 @@ export function ArenaShell() {
               />
               {universe.name}
             </span>
+            {franchiseName && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/60">
+                {franchiseName}
+              </span>
+            )}
             <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/60">
               {mode.name}
+              {config.mode === "cpu" && cpuDifficultyLabel
+                ? ` · ${cpuDifficultyLabel}`
+                : ""}
             </span>
 
             {draft && (
@@ -183,8 +213,8 @@ export function ArenaShell() {
               <span className="gradient-text block">live</span>
             </h1>
             <p className="mt-6 text-balance-tight text-base leading-relaxed text-white/55 sm:text-lg">
-              Draw from the {universe.name} pool, place every fighter in a role
-              and leave nothing on the table.
+              Draw from the {scopeName} pool, place every fighter in a role and
+              leave nothing on the table.
             </p>
           </div>
 
@@ -232,13 +262,19 @@ export function ArenaShell() {
         ) : !draft ? (
           <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="rounded-[1.75rem] border border-white/10 bg-white/[0.025] p-7 sm:p-9">
-              <Pill tone="cyan">Ready</Pill>
+              <Pill tone={setupBlocked ? "amber" : "cyan"}>
+                {setupBlocked ? "Blocked" : "Ready"}
+              </Pill>
               <h2 className="mt-5 font-display text-3xl font-extrabold uppercase tracking-[0.02em] text-white">
                 {config.players.one} vs {config.players.two ?? "Player 2"}
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-white/55">
-                {universe.name} pool · {categoryLabel} only · {config.rules.teamSize}{" "}
-                characters per team · {config.rules.passes} passes per player.
+                {scopeName} pool · {categoryLabel} only ·{" "}
+                {config.rules.teamSize} characters per team ·{" "}
+                {config.rules.passes} passes per player.
+                {config.mode === "cpu" && cpuDifficultyLabel
+                  ? ` CPU difficulty: ${cpuDifficultyLabel}.`
+                  : ""}
                 {config.rules.role !== "any"
                   ? ` The ${config.rules.role} slot is locked for the first pick.`
                   : ""}
@@ -256,6 +292,12 @@ export function ArenaShell() {
                         {message}
                       </li>
                     ))}
+                    {!poolPreview.isSufficient && (
+                      <li className="flex items-start gap-3">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                        {poolPreview.reason}
+                      </li>
+                    )}
                   </ul>
                   <Link
                     href="/draft"
@@ -352,9 +394,9 @@ export function ArenaShell() {
                     Pool exhausted
                   </p>
                   <p className="mt-1.5 text-sm text-white/65">
-                    The {universe.name} pool ran out with{" "}
-                    {slots - filled} slot{slots - filled === 1 ? "" : "s"} still
-                    open. Restart the draft for a fresh roster.
+                    The {scopeName} pool ran out with {slots - filled} slot
+                    {slots - filled === 1 ? "" : "s"} still open. Restart the
+                    draft for a fresh roster.
                   </p>
                 </div>
               )}

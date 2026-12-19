@@ -18,6 +18,8 @@ import { Pill, SectionHeading } from "@/components/ui/primitives";
 import {
   SELECTABLE_UNIVERSES,
   UNIVERSES,
+  universeDraftHref,
+  universeRequiresFranchise,
   type Universe,
   type UniverseId,
 } from "@/lib/universes";
@@ -32,7 +34,11 @@ const GLYPHS = {
   layers: LayersGlyph,
 } as const;
 
-export function UniverseExplorer() {
+export function UniverseExplorer({
+  universeRosters,
+}: {
+  universeRosters: Record<UniverseId, string>;
+}) {
   const [activeId, setActiveId] = useState<UniverseId>("marvel");
   const active =
     SELECTABLE_UNIVERSES.find((universe) => universe.id === activeId) ??
@@ -52,7 +58,7 @@ export function UniverseExplorer() {
               build a <span className="gradient-text">legend</span>
             </>
           }
-          description="Choose a universe or open the Multiverse. Every pool has its own roles, visual identity and complete character roster."
+          description="Choose a universe or open the Multiverse. Marvel, DC and the Multiverse draft from their full pools, while Anime, Cartoons, Movies and Video Games start with a franchise or full-universe union pick."
         />
 
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -130,13 +136,17 @@ export function UniverseExplorer() {
 
             <div className="relative mt-8 flex flex-wrap items-center gap-3">
               <Link
-                href={`/draft?universe=${active.id}`}
+                href={universeDraftHref(active.id)}
                 className="group inline-flex min-h-12 items-center gap-2.5 rounded-full bg-linear-to-r from-violet-500 via-indigo-500 to-cyan-400 px-6 text-sm font-bold tracking-[0.1em] text-white uppercase shadow-[0_16px_42px_-16px_rgba(139,92,246,0.85)] transition-all duration-300 hover:-translate-y-0.5"
               >
-                Set up a draft in {active.name}
+                {universeRequiresFranchise(active.id)
+                  ? `Choose a franchise in ${active.name}`
+                  : `Set up a draft in ${active.name}`}
                 <ArrowGlyph className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <span className="text-xs text-white/35">{active.roster}</span>
+              <span className="text-xs text-white/35">
+                {universeRosters[active.id]}
+              </span>
             </div>
           </div>
 
@@ -245,10 +255,12 @@ function UniverseCard({
       </button>
 
       <Link
-        href={`/draft?universe=${universe.id}`}
+        href={universeDraftHref(universe.id)}
         className="relative mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-white/65 transition-colors hover:text-cyan-200"
       >
-        Draft in {universe.name}
+        {universeRequiresFranchise(universe.id)
+          ? `Choose a franchise in ${universe.name}`
+          : `Draft in ${universe.name}`}
         <ArrowGlyph className="h-3.5 w-3.5" />
       </Link>
     </article>

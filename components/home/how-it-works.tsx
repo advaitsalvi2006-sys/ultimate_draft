@@ -17,7 +17,7 @@ const STEPS = [
   {
     number: "02",
     title: "Set up your draft.",
-    body: "Name your side, choose Local 1v1 or CPU, then set team size, filters, role and passes.",
+    body: "Pick a franchise if your universe needs one, name your side, choose Local 1v1 or CPU, then set team size, filters, role and passes.",
     accent: "#22d3ee",
     Glyph: ClapperGlyph,
   },
@@ -31,7 +31,7 @@ const STEPS = [
   {
     number: "04",
     title: "Battle and discover the winner.",
-    body: "Lock both rosters, calculate every role score and declare the higher team the winner.",
+    body: "Lock both rosters, calculate every role score and declare the higher team the winner, or a draw when scores are equal.",
     accent: "#f472b6",
     Glyph: TrophyGlyph,
   },

@@ -6,12 +6,24 @@ import { ModesGrid } from "@/components/home/modes-grid";
 import { MultiverseSection } from "@/components/home/multiverse-section";
 import { Roadmap } from "@/components/home/roadmap";
 import { UniverseExplorer } from "@/components/home/universe-explorer";
+import { getUniverseRosterSummary } from "@/lib/catalog/stats";
+import {
+  SELECTABLE_UNIVERSES,
+  type UniverseId,
+} from "@/lib/universes";
 
 export default function Home() {
+  const universeRosters = Object.fromEntries(
+    SELECTABLE_UNIVERSES.map((universe) => [
+      universe.id,
+      getUniverseRosterSummary(universe.id),
+    ]),
+  ) as Record<UniverseId, string>;
+
   return (
     <>
       <Hero />
-      <UniverseExplorer />
+      <UniverseExplorer universeRosters={universeRosters} />
       <MultiverseSection />
       <HowItWorks />
       <ModesGrid />

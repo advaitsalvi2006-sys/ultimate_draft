@@ -6,10 +6,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 
+import type { FranchiseId } from "@/lib/catalog/types";
 import type { DraftSetup, DraftSetupErrors } from "@/lib/draft-config";
 import {
   CHARACTER_CATEGORIES,
@@ -17,6 +20,7 @@ import {
   TEAM_SIZES,
   clampPasses,
   createDraftSetup,
+  isFranchiseValidForUniverse,
   isRoleValid,
   validateDraftSetup,
 } from "@/lib/draft-config";
@@ -66,11 +70,18 @@ type DraftSetupContextValue = {
 
 const DraftSetupContext = createContext<DraftSetupContextValue | null>(null);
 
-function sanitizeSetup(
+export type DraftSetupDefaults = {
+  universe?: UniverseId;
+  mode?: DraftModeId;
+  franchiseId?: FranchiseId;
+};
+
+export function sanitizeSetup(
   stored: Partial<DraftSetup>,
   fallback: DraftSetup,
   keepFallbackUniverse: boolean,
   keepFallbackMode: boolean,
+  preferFallbackFranchise = false,
 ): DraftSetup {
   const storedUniverse =
     stored.universe && UNIVERSE_MAP[stored.universe]
@@ -78,6 +89,21 @@ function sanitizeSetup(
       : fallback.universe;
 
   const universe = keepFallbackUniverse ? fallback.universe : storedUniverse;
+
+  const fallbackFranchiseId =
+    fallback.franchiseId !== undefined &&
+    isFranchiseValidForUniverse(universe, fallback.franchiseId)
+      ? fallback.franchiseId
+      : undefined;
+  const storedFranchiseId =
+    typeof stored.franchiseId === "string" &&
+    isFranchiseValidForUniverse(universe, stored.franchiseId)
+      ? stored.franchiseId
+      : undefined;
+  const franchiseId =
+    preferFallbackFranchise && fallbackFranchiseId !== undefined
+      ? fallbackFranchiseId
+      : (storedFranchiseId ?? fallbackFranchiseId);
 
   const storedMode = DRAFT_MODES.find((item) => item.id === stored.mode)?.id;
   const mode = keepFallbackMode ? fallback.mode : storedMode;
@@ -99,6 +125,7 @@ function sanitizeSetup(
 
   return {
     universe,
+    ...(franchiseId !== undefined ? { franchiseId } : {}),
     mode: mode ?? fallback.mode,
     player1Name:
       typeof stored.player1Name === "string"
@@ -119,37 +146,172 @@ function sanitizeSetup(
   };
 }
 
+export function parseStoredSetup(
+  storedJson: string | null,
+): Partial<DraftSetup> | null {
+  if (!storedJson) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(storedJson);
+
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+
+    return parsed as Partial<DraftSetup>;
+  } catch {
+    return null;
+  }
+}
+
+export function hydrateDraftSetup(
+  stored: Partial<DraftSetup> | null | undefined,
+  defaults: DraftSetupDefaults = {},
+): DraftSetup {
+  const fallback = createDraftSetup(defaults.universe, defaults.mode);
+  const fallbackWithFranchise: DraftSetup =
+    defaults.franchiseId !== undefined
+      ? { ...fallback, franchiseId: defaults.franchiseId }
+      : fallback;
+
+  if (!stored) {
+    return sanitizeSetup({}, fallbackWithFranchise, false, false, false);
+  }
+
+  return sanitizeSetup(
+    stored,
+    fallbackWithFranchise,
+    defaults.universe !== undefined,
+    defaults.mode !== undefined,
+    defaults.franchiseId !== undefined,
+  );
+}
+
+export function applyDraftSetupPatch(
+  setup: DraftSetup,
+  patch: Partial<DraftSetup>,
+): DraftSetup {
+  const next = { ...setup, ...patch };
+
+  if (patch.universe && patch.universe !== setup.universe) {
+    if (!isRoleValid(patch.universe, next.role)) {
+      next.role = "any";
+    }
+  }
+
+  if (patch.passes !== undefined) {
+    next.passes = clampPasses(patch.passes);
+  }
+
+  if (
+    next.franchiseId !== undefined &&
+    !isFranchiseValidForUniverse(next.universe, next.franchiseId)
+  ) {
+    delete next.franchiseId;
+  }
+
+  return next;
+}
+
+export function resolveDraftSetupState(
+  storedJson: string | null,
+  defaults: DraftSetupDefaults = {},
+  hydrated = false,
+): DraftSetup {
+  const stored = parseStoredSetup(storedJson);
+
+  if (!hydrated) {
+    return hydrateDraftSetup(stored, defaults);
+  }
+
+  return sanitizeSetup(stored ?? {}, createDraftSetup(), false, false, false);
+}
+
+export function updateDraftSetupSearchParams(
+  currentSearch: string,
+  setup: Pick<DraftSetup, "universe" | "mode" | "franchiseId">,
+): string {
+  const params = new URLSearchParams(currentSearch);
+
+  params.set("universe", setup.universe);
+  params.set("mode", setup.mode);
+
+  if (setup.franchiseId !== undefined) {
+    params.set("franchise", setup.franchiseId);
+  } else {
+    params.delete("franchise");
+  }
+
+  const nextSearch = params.toString();
+  return nextSearch ? `?${nextSearch}` : "";
+}
+
 export function DraftSetupProvider({
   children,
   initialUniverse,
   initialMode,
+  initialFranchiseId,
 }: {
   children: ReactNode;
   initialUniverse?: UniverseId;
   initialMode?: DraftModeId;
+  initialFranchiseId?: FranchiseId;
 }) {
   const storedJson = useSyncExternalStore(
     subscribe,
     getSnapshot,
     getServerSnapshot,
   );
+  const [hydrated, setHydrated] = useState(false);
+  const hydrationApplied = useRef(false);
 
-  const setup = useMemo(() => {
-    const fallback = createDraftSetup(initialUniverse, initialMode);
+  const defaults = useMemo<DraftSetupDefaults>(
+    () => ({
+      universe: initialUniverse,
+      mode: initialMode,
+      franchiseId: initialFranchiseId,
+    }),
+    [initialFranchiseId, initialMode, initialUniverse],
+  );
+  const hasInitialDefaults =
+    initialUniverse !== undefined ||
+    initialMode !== undefined ||
+    initialFranchiseId !== undefined;
 
-    if (!storedJson) return fallback;
+  const setup = useMemo(
+    () => resolveDraftSetupState(storedJson, defaults, hydrated),
+    [defaults, hydrated, storedJson],
+  );
 
-    try {
-      return sanitizeSetup(
-        JSON.parse(storedJson) as Partial<DraftSetup>,
-        fallback,
-        Boolean(initialUniverse),
-        Boolean(initialMode),
-      );
-    } catch {
-      return fallback;
+  useEffect(() => {
+    if (hydrationApplied.current) return;
+    hydrationApplied.current = true;
+
+    const resolved = hydrateDraftSetup(parseStoredSetup(getSnapshot()), defaults);
+
+    if (hasInitialDefaults) {
+      writeSetup(resolved);
     }
-  }, [storedJson, initialMode, initialUniverse]);
+
+    setHydrated(true);
+  }, [defaults, hasInitialDefaults]);
+
+  useEffect(() => {
+    if (!hydrated || !hasInitialDefaults) return;
+
+    const nextSearch = updateDraftSetupSearchParams(
+      window.location.search,
+      setup,
+    );
+
+    if (nextSearch === window.location.search) return;
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${window.location.pathname}${nextSearch}${window.location.hash}`,
+    );
+  }, [hasInitialDefaults, hydrated, setup]);
 
   useEffect(() => {
     const universe = UNIVERSE_MAP[setup.universe];
@@ -161,19 +323,7 @@ export function DraftSetupProvider({
 
   const update = useCallback(
     (patch: Partial<DraftSetup>) => {
-      const next = { ...setup, ...patch };
-
-      if (patch.universe && patch.universe !== setup.universe) {
-        if (!isRoleValid(patch.universe, next.role)) {
-          next.role = "any";
-        }
-      }
-
-      if (patch.passes !== undefined) {
-        next.passes = clampPasses(patch.passes);
-      }
-
-      writeSetup(next);
+      writeSetup(applyDraftSetupPatch(setup, patch));
     },
     [setup],
   );

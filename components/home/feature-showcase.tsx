@@ -53,8 +53,8 @@ const FEATURES = [
     href: "/arena",
   },
   {
-    title: "CPU opponents",
-    body: "Easy, Medium and Hard opponents make different picks, balance roles and respond to the live board.",
+    title: "CPU difficulty levels",
+    body: "Easy, Medium and Hard CPU settings use distinct drafting logic, from mostly random picks to board-aware roster building.",
     status: "Live",
     accent: "#fbbf24",
     Glyph: CpuGlyph,

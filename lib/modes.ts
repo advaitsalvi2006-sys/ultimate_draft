@@ -41,7 +41,7 @@ export const GAME_MODES: GameMode[] = [
     id: "cpu",
     name: "Play Against CPU",
     description:
-      "Three AI opponents that draft with real intent instead of rolling dice.",
+      "A single AI opponent that drafts with real intent instead of rolling dice.",
     accent: "#f5a524",
     status: "available",
   },
@@ -65,7 +65,7 @@ export const GAME_MODES: GameMode[] = [
     id: "stats",
     name: "Stats and Abilities",
     description:
-      "Per-role ratings, ability breakdowns and a comparison view for every fighter.",
+      "Eight-stat fighter profiles, per-role score breakdowns and a battle-results comparison view.",
     accent: "#67e8f9",
     status: "available",
   },

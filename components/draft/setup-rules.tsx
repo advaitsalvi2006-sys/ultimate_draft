@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
+import { PoolPreview } from "@/components/draft/pool-preview";
 import {
   NumberStepper,
   SegmentedControl,
@@ -211,6 +212,8 @@ export function SetupRules({ showErrors = false }: { showErrors?: boolean }) {
       </div>
 
       <aside className="space-y-4">
+        <PoolPreview />
+
         <div
           className="relative overflow-hidden rounded-3xl border border-white/10 p-7 sm:p-8"
           style={{
