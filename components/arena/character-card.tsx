@@ -1,7 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
-
 import {
   BoltGlyph,
   BubblesGlyph,
@@ -11,6 +9,7 @@ import {
   ShieldGlyph,
   SparkGlyph,
 } from "@/components/ui/glyphs";
+import { CharacterImage } from "@/components/ui/character-image";
 import {
   STAT_KEYS,
   STAT_LABELS,
@@ -29,47 +28,6 @@ const GLYPHS = {
   pad: PadGlyph,
   layers: LayersGlyph,
 } as const;
-
-function initialsFor(name: string): string {
-  const parts = name.split(/[\s-]+/).filter(Boolean);
-
-  if (parts.length === 0) return "??";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-function hashString(value: string): number {
-  let hash = 0;
-
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
-
-  return hash;
-}
-
-function getPatternStyle(seed: number): CSSProperties {
-  if (seed % 3 === 0) {
-    return {
-      backgroundImage:
-        "repeating-radial-gradient(circle at 86% 38%, transparent 0 15px, rgba(255,255,255,0.16) 15px 16px)",
-    };
-  }
-
-  if (seed % 3 === 1) {
-    return {
-      backgroundImage:
-        "repeating-linear-gradient(115deg, transparent 0 18px, rgba(255,255,255,0.15) 18px 25px)",
-    };
-  }
-
-  return {
-    backgroundImage:
-      "radial-gradient(rgba(255,255,255,0.24) 1.5px, transparent 1.9px)",
-    backgroundSize: "15px 15px",
-  };
-}
 
 function topStat(character: Character): { key: StatKey; value: number } {
   return STAT_KEYS.reduce(
@@ -95,8 +53,6 @@ export function CharacterCard({
   const isHero = character.category === "hero";
   const overall = overallRating(character.stats);
   const signature = topStat(character);
-  const initials = initialsFor(character.name);
-  const pattern = getPatternStyle(hashString(`${character.id}:${character.name}`));
 
   return (
     <div className="relative">
@@ -115,21 +71,15 @@ export function CharacterCard({
         <div
           aria-hidden="true"
           className="relative h-36 overflow-hidden rounded-[1.35rem] sm:h-40"
-          style={{
-            backgroundImage: `radial-gradient(circle at 16% 18%, ${accent}dd 0%, transparent 48%), radial-gradient(circle at 88% 84%, ${accent2}b8 0%, transparent 52%), linear-gradient(145deg, #0a1230 0%, #15214e 54%, #09162f 100%)`,
-          }}
         >
-          <span aria-hidden="true" className="absolute inset-0" style={pattern} />
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-[#060c24]/80 to-transparent"
+          <CharacterImage
+            character={character}
+            alt=""
+            aspect="fill"
+            sizes="(max-width: 640px) 100vw, 420px"
+            className="absolute inset-0"
           />
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-8 right-2 select-none font-display text-[6.5rem] font-black uppercase leading-none tracking-[-0.08em] text-white/[0.16]"
-          >
-            {initials}
-          </span>
+          <span className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-[#060c24]/80 to-transparent" />
 
           <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#081026]/60 px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
             <span
@@ -236,7 +186,10 @@ export function CharacterCard({
           backgroundImage: `radial-gradient(circle at 18% 18%, ${accent}66 0%, transparent 46%), radial-gradient(circle at 86% 82%, ${accent2}4d 0%, transparent 50%), linear-gradient(150deg, #141d45 0%, #0a1128 58%, #060b20 100%)`,
         }}
       >
-        <span aria-hidden="true" className="absolute inset-2.5 rounded-[1.35rem]" style={pattern} />
+        <span
+          aria-hidden="true"
+          className="absolute inset-2.5 rounded-[1.35rem] bg-[radial-gradient(rgba(255,255,255,0.18)_1px,transparent_1.5px)] [background-size:16px_16px]"
+        />
         <span
           aria-hidden="true"
           className="absolute inset-2.5 rounded-[1.35rem] bg-linear-to-t from-[#060c24]/85 via-transparent to-white/[0.06]"

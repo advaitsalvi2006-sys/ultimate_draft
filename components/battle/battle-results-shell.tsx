@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  type CSSProperties,
   type ReactNode,
   useEffect,
   useMemo,
@@ -23,6 +22,7 @@ import {
   SparkGlyph,
   TrophyGlyph,
 } from "@/components/ui/glyphs";
+import { CharacterImage } from "@/components/ui/character-image";
 import { Eyebrow } from "@/components/ui/primitives";
 import {
   BATTLE_SCORE_FORMULA,
@@ -67,47 +67,6 @@ const TEAM_ACCENT: Record<
   player1: { accent: "#7c4dff", accent2: "#1bd8e8", label: "Player 1" },
   player2: { accent: "#f59e0b", accent2: "#22d3ee", label: "Player 2" },
 };
-
-function initialsFor(name: string): string {
-  const parts = name.split(/[\s-]+/).filter(Boolean);
-
-  if (parts.length === 0) return "??";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-function hashString(value: string): number {
-  let hash = 0;
-
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
-
-  return hash;
-}
-
-function getPatternStyle(seed: number): CSSProperties {
-  if (seed % 3 === 0) {
-    return {
-      backgroundImage:
-        "repeating-radial-gradient(circle at 86% 38%, transparent 0 15px, rgba(255,255,255,0.16) 15px 16px)",
-    };
-  }
-
-  if (seed % 3 === 1) {
-    return {
-      backgroundImage:
-        "repeating-linear-gradient(115deg, transparent 0 18px, rgba(255,255,255,0.15) 18px 25px)",
-    };
-  }
-
-  return {
-    backgroundImage:
-      "radial-gradient(rgba(255,255,255,0.24) 1.5px, transparent 1.9px)",
-    backgroundSize: "15px 15px",
-  };
-}
 
 function readableAccent(accent: string): string {
   const map: Record<string, string> = {
@@ -158,9 +117,11 @@ function comparisonMargin(comparison: BattleComparison): number {
 function CharacterVisual({
   character,
   className = "",
+  sizes = "(max-width: 640px) 50vw, 280px",
 }: {
   character: BattleCharacterScore;
   className?: string;
+  sizes?: string;
 }) {
   const catalogCharacter = getCharacter(character.characterId);
   const universe = catalogCharacter
@@ -169,21 +130,24 @@ function CharacterVisual({
   const Glyph = universe ? GLYPHS[universe.glyph] : TrophyGlyph;
   const accent = universe?.accent ?? TEAM_ACCENT.player1.accent;
   const accent2 = universe?.accent2 ?? TEAM_ACCENT.player1.accent2;
-  const pattern = getPatternStyle(hashString(character.characterId));
+  const subject = catalogCharacter ?? {
+    id: character.characterId,
+    name: character.characterName,
+    universe: "multiverse" as const,
+  };
 
   return (
     <div
       aria-hidden="true"
       className={`relative isolate overflow-hidden rounded-xl border border-white/25 ${className}`}
-      style={{
-        backgroundImage: `radial-gradient(circle at 18% 18%, ${accent}dd 0%, transparent 48%), radial-gradient(circle at 88% 84%, ${accent2}b8 0%, transparent 52%), linear-gradient(145deg, #0a1230 0%, #15214e 54%, #09162f 100%)`,
-      }}
     >
-      <span className="absolute inset-0" style={pattern} />
-      <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#060c24]/80 to-transparent" />
-      <span className="absolute -bottom-2 right-0 select-none font-display text-[2.9rem] font-black uppercase leading-none tracking-[-0.08em] text-white/15">
-        {initialsFor(character.characterName)}
-      </span>
+      <CharacterImage
+        character={subject}
+        alt=""
+        aspect="fill"
+        sizes={sizes}
+        className="absolute inset-0"
+      />
       <span
         className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-lg border border-white/35 text-white shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]"
         style={{
@@ -499,7 +463,7 @@ function ComparisonSide({
       }`}
     >
       <div className="flex items-start gap-3">
-        <CharacterVisual character={character} className="h-16 w-16 shrink-0" />
+        <CharacterVisual character={character} className="h-16 w-16 shrink-0" sizes="64px" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate font-display text-[0.56rem] font-bold uppercase tracking-[0.16em] text-ink-on-bright/45">

@@ -1,18 +1,10 @@
 "use client";
 
 import { CheckGlyph } from "@/components/ui/glyphs";
+import { CharacterImage } from "@/components/ui/character-image";
 import { getCharacter, overallRating } from "@/lib/characters";
 import type { DraftPlayerState, TeamSlot } from "@/lib/draft-engine";
 import { UNIVERSE_MAP } from "@/lib/universes";
-
-function initialsFor(name: string): string {
-  const parts = name.split(/[\s-]+/).filter(Boolean);
-
-  if (parts.length === 0) return "??";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function readableAccent(accent: string): string {
   return accent === "#22d3ee" ? "#0e7490" : accent;
@@ -46,15 +38,13 @@ function SlotCard({
         style={{ borderColor: `${accent}38` }}
         title={`${slot.label}: ${character.name}`}
       >
-        <span
-          aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/60 font-display text-sm font-extrabold text-white shadow-[0_12px_26px_-16px_rgba(18,23,51,0.8)]"
-          style={{
-            background: `linear-gradient(135deg, ${accent}, ${accent2})`,
-          }}
-        >
-          {initialsFor(character.name)}
-        </span>
+        <CharacterImage
+          character={character}
+          alt=""
+          aspect="fill"
+          sizes="44px"
+          className="h-11 w-11 shrink-0 rounded-xl border border-white/60 shadow-[0_12px_26px_-16px_rgba(18,23,51,0.8)]"
+        />
 
         <span className="min-w-0 flex-1">
           <span className="flex items-center justify-between gap-2">
