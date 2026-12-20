@@ -18,6 +18,7 @@ import {
 import {
   CANONICAL_CATALOG_CHARACTERS,
   SYNTHETIC_CATALOG_VARIANTS,
+  charactersForFranchise,
 } from "@/lib/catalog/roster";
 
 const spiderManImage: CharacterImage = {
@@ -203,6 +204,34 @@ describe("character image coverage", () => {
     expect(coverage.byUniverse.marvel.canonical.available).toBe(1);
     expect(coverage.byUniverse.dc.canonical.total).toBe(12);
     expect(coverage.byUniverse.dc.canonical.available).toBe(0);
+    expect(coverage.byUniverse.anime.canonical.total).toBe(38);
+    expect(coverage.byUniverse.anime.canonical.missing).toBe(38);
+    expect(coverage.byUniverse.anime.synthetic.total).toBe(20);
+  });
+
+  it("tracks Batch B Anime canonicals as missing images", () => {
+    const existingIds = new Set([
+      "anime-naruto",
+      "anime-luffy",
+      "anime-goku",
+      "anime-frieza",
+    ]);
+    const batchBIds = ["naruto", "one-piece", "dragon-ball"].flatMap(
+      (franchiseId) =>
+        charactersForFranchise(franchiseId, false)
+          .map((character) => character.id)
+          .filter((id) => !existingIds.has(id)),
+    );
+    const needingImages = getCharactersNeedingImages(manifest);
+
+    expect(batchBIds).toHaveLength(26);
+
+    for (const id of batchBIds) {
+      expect(getCharacterImage(id, manifest)).toBeNull();
+      expect(
+        needingImages.some((entry) => entry.characterId === id),
+      ).toBe(true);
+    }
   });
 
   it("reports coverage by franchise", () => {
@@ -212,9 +241,11 @@ describe("character image coverage", () => {
     expect(coverage.byFranchise["marvel-universe"].canonical.available).toBe(
       1,
     );
-    expect(coverage.byFranchise.naruto.canonical.total).toBe(1);
+    expect(coverage.byFranchise.naruto.canonical.total).toBe(10);
     expect(coverage.byFranchise.naruto.canonical.available).toBe(0);
-    expect(coverage.byFranchise["anime-multiverse"].canonical.total).toBe(12);
+    expect(coverage.byFranchise["one-piece"].canonical.total).toBe(10);
+    expect(coverage.byFranchise["dragon-ball"].canonical.total).toBe(10);
+    expect(coverage.byFranchise["anime-multiverse"].canonical.total).toBe(38);
   });
 
   it("lists characters that still need usable images", () => {
@@ -232,7 +263,7 @@ describe("character image coverage", () => {
   it("formats a readable coverage report", () => {
     const report = formatCharacterImageCoverageReport(manifest);
 
-    expect(report).toContain("Canonical: 1/72 available");
+    expect(report).toContain("Canonical: 1/98 available");
     expect(report).toContain("Marvel: 1/12 canonical available");
     expect(report).toContain("DC Universe: 0/12 canonical available");
   });

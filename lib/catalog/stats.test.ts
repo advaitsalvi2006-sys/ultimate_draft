@@ -24,9 +24,9 @@ describe("catalog stats", () => {
       runtimeCount: ALL_CATALOG_CHARACTERS.length,
     });
     expect(stats).toEqual({
-      canonicalCount: 72,
-      variantCount: 216,
-      runtimeCount: 288,
+      canonicalCount: 98,
+      variantCount: 200,
+      runtimeCount: 298,
     });
   });
 

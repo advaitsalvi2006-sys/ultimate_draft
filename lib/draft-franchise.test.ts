@@ -137,7 +137,7 @@ describe("franchise selection flow", () => {
 });
 
 describe("franchise availability for the selected rules", () => {
-  it("reports Naruto as limited at 5v5 and still limited at 3v3", () => {
+  it("reports Naruto as ready at 5v5 and 3v3", () => {
     const atFive = getFranchiseAvailability("naruto", {
       teamSize: 5,
       category: "all",
@@ -147,72 +147,79 @@ describe("franchise availability for the selected rules", () => {
       category: "all",
     });
 
-    expect(atFive?.runtimeCharacterCount).toBe(4);
+    expect(atFive?.runtimeCharacterCount).toBe(15);
     expect(atFive?.requiredCharacterCount).toBe(10);
-    expect(atFive?.shortfall).toBe(6);
-    expect(atFive?.status).toBe("limited");
-    expect(atFive?.supportsCurrentRules).toBe(false);
+    expect(atFive?.shortfall).toBe(0);
+    expect(atFive?.status).toBe("ready");
+    expect(atFive?.supportsCurrentRules).toBe(true);
 
-    expect(atThree?.runtimeCharacterCount).toBe(4);
+    expect(atThree?.runtimeCharacterCount).toBe(15);
     expect(atThree?.requiredCharacterCount).toBe(6);
-    expect(atThree?.shortfall).toBe(2);
-    expect(atThree?.status).toBe("limited");
-    expect(atThree?.supportsCurrentRules).toBe(false);
-    expect(atThree?.supportedTeamSizes).toEqual([]);
+    expect(atThree?.shortfall).toBe(0);
+    expect(atThree?.status).toBe("ready");
+    expect(atThree?.supportsCurrentRules).toBe(true);
+    expect(atThree?.supportedTeamSizes).toContain(5);
   });
 
-  it("keeps Naruto selectable while its pool is limited", () => {
+  it("keeps Naruto selectable when team size outruns its pool", () => {
     const naruto = getFranchiseOptions("anime", {
-      teamSize: 5,
+      teamSize: 10,
       category: "all",
     }).find((option) => option.franchise.id === "naruto");
 
     expect(naruto?.selectable).toBe(true);
     expect(naruto?.availability.status).toBe("limited");
+    expect(naruto?.availability.runtimeCharacterCount).toBe(15);
+    expect(naruto?.availability.requiredCharacterCount).toBe(20);
+    expect(naruto?.availability.shortfall).toBe(5);
   });
 
   it("recalculates availability when the category changes", () => {
-    const all = getFranchiseAvailability("dragon-ball", {
-      teamSize: 3,
+    const all = getFranchiseAvailability("naruto", {
+      teamSize: 5,
       category: "all",
     });
-    const heroes = getFranchiseAvailability("dragon-ball", {
-      teamSize: 3,
+    const heroes = getFranchiseAvailability("naruto", {
+      teamSize: 5,
       category: "heroes",
     });
     const villains = getFranchiseAvailability("naruto", {
-      teamSize: 3,
+      teamSize: 5,
       category: "villains",
     });
 
     expect(all?.status).toBe("ready");
-    expect(all?.supportedCategories).toContain("all");
-    expect(heroes?.runtimeCharacterCount).toBeLessThan(
-      all?.runtimeCharacterCount ?? 0,
-    );
+    expect(heroes?.runtimeCharacterCount).toBe(5);
     expect(heroes?.status).toBe("limited");
-    expect(heroes?.supportedCategories).not.toContain("heroes");
-    expect(villains?.runtimeCharacterCount).toBe(0);
-    expect(villains?.status).toBe("limited");
+    expect(heroes?.supportsCurrentRules).toBe(false);
+    expect(villains?.runtimeCharacterCount).toBe(10);
+    expect(villains?.status).toBe("ready");
   });
 
-  it("supports Dragon Ball and Demon Slayer at 3v3 but not 5v5", () => {
-    for (const franchiseId of ["dragon-ball", "demon-slayer"]) {
-      const atThree = getFranchiseAvailability(franchiseId, {
-        teamSize: 3,
-        category: "all",
-      });
-      const atFive = getFranchiseAvailability(franchiseId, {
-        teamSize: 5,
-        category: "all",
-      });
+  it("supports Dragon Ball at 3v3 and 5v5 while Demon Slayer stays limited", () => {
+    const dragonThree = getFranchiseAvailability("dragon-ball", {
+      teamSize: 3,
+      category: "all",
+    });
+    const dragonFive = getFranchiseAvailability("dragon-ball", {
+      teamSize: 5,
+      category: "all",
+    });
+    const demonThree = getFranchiseAvailability("demon-slayer", {
+      teamSize: 3,
+      category: "all",
+    });
+    const demonFive = getFranchiseAvailability("demon-slayer", {
+      teamSize: 5,
+      category: "all",
+    });
 
-      expect(atThree?.status).toBe("ready");
-      expect(atThree?.supportsCurrentRules).toBe(true);
-      expect(atFive?.status).toBe("limited");
-      expect(atFive?.supportsCurrentRules).toBe(false);
-      expect(atFive?.supportedTeamSizes).toEqual([3]);
-    }
+    expect(dragonThree?.status).toBe("ready");
+    expect(dragonFive?.status).toBe("ready");
+    expect(dragonFive?.runtimeCharacterCount).toBe(15);
+    expect(demonThree?.status).toBe("limited");
+    expect(demonFive?.status).toBe("limited");
+    expect(demonFive?.runtimeCharacterCount).toBe(4);
   });
 
   it("keeps Anime Multiverse ready at 5v5", () => {
@@ -223,7 +230,7 @@ describe("franchise availability for the selected rules", () => {
 
     expect(availability?.status).toBe("ready");
     expect(availability?.supportsCurrentRules).toBe(true);
-    expect(availability?.runtimeCharacterCount).toBe(48);
+    expect(availability?.runtimeCharacterCount).toBe(58);
     expect(availability?.shortfall).toBe(0);
   });
 

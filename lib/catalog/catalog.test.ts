@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { calculateBattleResult } from "@/lib/battle-engine";
 import { charactersForUniverse } from "@/lib/characters";
+import { ANIME_CHARACTERS } from "@/lib/characters/data/anime";
+import { isValidCharacter } from "@/lib/characters/types";
 import { chooseCpuCharacter } from "@/lib/cpu-engine";
 import type { DraftConfig } from "@/lib/draft-config";
 import {
@@ -74,6 +76,32 @@ const EXPECTED_PRIMARY_FRANCHISES: Record<string, string> = {
   "anime-light": "death-note",
   "anime-muzan": "demon-slayer",
   "anime-meruem": "hunter-x-hunter",
+  "anime-sasuke": "naruto",
+  "anime-sakura": "naruto",
+  "anime-kakashi": "naruto",
+  "anime-shikamaru": "naruto",
+  "anime-orochimaru": "naruto",
+  "anime-itachi": "naruto",
+  "anime-pain": "naruto",
+  "anime-madara": "naruto",
+  "anime-obito": "naruto",
+  "anime-zoro": "one-piece",
+  "anime-nami": "one-piece",
+  "anime-sanji": "one-piece",
+  "anime-robin": "one-piece",
+  "anime-blackbeard": "one-piece",
+  "anime-doflamingo": "one-piece",
+  "anime-kaido": "one-piece",
+  "anime-crocodile": "one-piece",
+  "anime-akainu": "one-piece",
+  "anime-vegeta": "dragon-ball",
+  "anime-piccolo": "dragon-ball",
+  "anime-gohan": "dragon-ball",
+  "anime-krillin": "dragon-ball",
+  "anime-bulma": "dragon-ball",
+  "anime-cell": "dragon-ball",
+  "anime-majin-buu": "dragon-ball",
+  "anime-dabura": "dragon-ball",
   "cartoons-asterix": "asterix",
   "cartoons-obelix": "asterix",
   "cartoons-scooby-doo": "scooby-doo",
@@ -186,7 +214,7 @@ describe("canonical character catalog", () => {
     }
   });
 
-  it("classifies all 72 canonical characters exactly once", () => {
+  it("classifies every canonical character exactly once", () => {
     const primaryFranchises = Object.fromEntries(
       CANONICAL_CATALOG_CHARACTERS.map((character) => [
         character.id,
@@ -194,14 +222,14 @@ describe("canonical character catalog", () => {
       ]),
     );
 
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(72);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(98);
     expect(primaryFranchises).toEqual(EXPECTED_PRIMARY_FRANCHISES);
   });
 
   it("separates canonical characters from synthetic variants", () => {
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(72);
-    expect(SYNTHETIC_CATALOG_VARIANTS).toHaveLength(216);
-    expect(ALL_CATALOG_CHARACTERS).toHaveLength(288);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(98);
+    expect(SYNTHETIC_CATALOG_VARIANTS).toHaveLength(200);
+    expect(ALL_CATALOG_CHARACTERS).toHaveLength(298);
 
     const canonicalIds = new Set(
       CANONICAL_CATALOG_CHARACTERS.map((character) => character.id),
@@ -232,6 +260,123 @@ describe("canonical character catalog", () => {
   });
 });
 
+describe("Anime Batch B roster", () => {
+  const BATCH_B_ADDITIONS = {
+    naruto: {
+      heroes: [
+        "anime-sasuke",
+        "anime-sakura",
+        "anime-kakashi",
+        "anime-shikamaru",
+      ],
+      villains: [
+        "anime-orochimaru",
+        "anime-itachi",
+        "anime-pain",
+        "anime-madara",
+        "anime-obito",
+      ],
+    },
+    "one-piece": {
+      heroes: ["anime-zoro", "anime-nami", "anime-sanji", "anime-robin"],
+      villains: [
+        "anime-blackbeard",
+        "anime-doflamingo",
+        "anime-kaido",
+        "anime-crocodile",
+        "anime-akainu",
+      ],
+    },
+    "dragon-ball": {
+      heroes: [
+        "anime-vegeta",
+        "anime-piccolo",
+        "anime-gohan",
+        "anime-krillin",
+        "anime-bulma",
+      ],
+      villains: ["anime-cell", "anime-majin-buu", "anime-dabura"],
+    },
+  } as const;
+  const BATCH_B_IDS = Object.values(BATCH_B_ADDITIONS).flatMap((groups) => [
+    ...groups.heroes,
+    ...groups.villains,
+  ]);
+
+  it("adds 26 unique and valid canonical characters", () => {
+    expect(BATCH_B_IDS).toHaveLength(26);
+    expect(new Set(BATCH_B_IDS).size).toBe(26);
+
+    for (const id of BATCH_B_IDS) {
+      const character = CANONICAL_CATALOG_CHARACTERS.find(
+        (entry) => entry.id === id,
+      );
+
+      expect(character).toBeDefined();
+      expect(character && isValidCharacter(character)).toBe(true);
+      expect(character?.universe).toBe("anime");
+    }
+  });
+
+  it("assigns each addition to the approved franchise and category", () => {
+    for (const [franchiseId, groups] of Object.entries(BATCH_B_ADDITIONS)) {
+      for (const [group, ids] of Object.entries(groups)) {
+        const expectedCategory = group === "heroes" ? "hero" : "villain";
+
+        for (const id of ids) {
+          const character = CANONICAL_CATALOG_CHARACTERS.find(
+            (entry) => entry.id === id,
+          );
+
+          expect(character?.category).toBe(expectedCategory);
+          expect(character?.primaryFranchiseId).toBe(franchiseId);
+          expect(character?.franchiseIds).toContain(franchiseId);
+          expect(character?.franchiseIds).toContain("anime-multiverse");
+        }
+      }
+    }
+  });
+
+  it("does not duplicate aliases or identities", () => {
+    const names = ANIME_CHARACTERS.map((character) =>
+      character.name.trim().toLowerCase(),
+    );
+
+    expect(new Set(names).size).toBe(names.length);
+    expect(ANIME_CHARACTERS.some((character) => character.id === "anime-tobi")).toBe(
+      false,
+    );
+    expect(
+      ANIME_CHARACTERS.some((character) => character.id === "anime-nagato"),
+    ).toBe(false);
+    expect(
+      ANIME_CHARACTERS.some((character) => character.id === "anime-teach"),
+    ).toBe(false);
+    expect(
+      ANIME_CHARACTERS.filter(
+        (character) => character.name === "Marshall D. Teach",
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("makes Naruto, One Piece and Dragon Ball playable at 5v5 All", () => {
+    for (const franchiseId of [
+      "naruto",
+      "one-piece",
+      "dragon-ball",
+    ] as const) {
+      const readiness = getFranchiseReadiness(franchiseId);
+      const pool = resolveCharacterPool({
+        scope: { universeId: "anime", franchiseId },
+        category: "all",
+      });
+
+      expect(readiness.runtimeCharacterCount).toBeGreaterThanOrEqual(10);
+      expect(pool.characters.length).toBeGreaterThanOrEqual(10);
+    }
+  });
+});
+
 describe("franchise registry readiness", () => {
   it("never marks an unpopulated requested franchise as ready", () => {
     for (const franchiseId of UNPOPULATED_REQUESTED_FRANCHISES) {
@@ -246,7 +391,7 @@ describe("franchise registry readiness", () => {
     expect(getFranchiseReadiness("naruto").status).toBe("populated");
     expect(getFranchiseReadiness("one-piece").status).toBe("populated");
     expect(getFranchiseReadiness("dragon-ball").status).toBe("populated");
-    expect(getFranchiseReadiness("anime-multiverse").status).toBe("populated");
+    expect(getFranchiseReadiness("anime-multiverse").status).toBe("ready");
     expect(() => getFranchiseReadiness("not-a-franchise")).toThrow(
       /unknown catalog franchise/i,
     );
@@ -260,8 +405,8 @@ describe("franchise-aware character pool resolver", () => {
       includeVariants: true,
     });
 
-    expect(pool.canonicalCharacterCount).toBe(1);
-    expect(pool.syntheticVariantCount).toBe(3);
+    expect(pool.canonicalCharacterCount).toBe(10);
+    expect(pool.syntheticVariantCount).toBe(5);
     expect(
       pool.characters.every(
         (character) => character.primaryFranchiseId === "naruto",
@@ -275,8 +420,8 @@ describe("franchise-aware character pool resolver", () => {
       includeVariants: true,
     });
 
-    expect(pool.canonicalCharacterCount).toBe(1);
-    expect(pool.syntheticVariantCount).toBe(3);
+    expect(pool.canonicalCharacterCount).toBe(10);
+    expect(pool.syntheticVariantCount).toBe(5);
     expect(
       pool.characters.every(
         (character) => character.primaryFranchiseId === "one-piece",
@@ -294,8 +439,8 @@ describe("franchise-aware character pool resolver", () => {
       includeVariants: true,
     });
 
-    expect(canonicalPool.characters).toHaveLength(12);
-    expect(runtimePool.characters).toHaveLength(48);
+    expect(canonicalPool.characters).toHaveLength(38);
+    expect(runtimePool.characters).toHaveLength(58);
     expect(
       canonicalPool.characters.every(
         (character) => character.universe === "anime",
@@ -491,7 +636,7 @@ describe("franchise-aware character pool resolver", () => {
     expect(() =>
       resolveCharacterPool({
         scope: { universeId: "anime", franchiseId: "naruto" },
-        modeRequirements: { minimumCharacters: 5 },
+        modeRequirements: { minimumCharacters: 20 },
       }),
     ).toThrowError(expect.objectContaining({ code: "POOL_TOO_SMALL" }));
   });

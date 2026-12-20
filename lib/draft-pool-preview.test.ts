@@ -63,7 +63,7 @@ describe("draft pool preview", () => {
     const config = createConfig({
       universe: "anime",
       franchiseId: "naruto",
-      teamSize: 3,
+      teamSize: 10,
     });
     const preview = getDraftPoolPreview(config);
     const canonical = charactersForFranchise("naruto", false).length;
@@ -73,13 +73,13 @@ describe("draft pool preview", () => {
     expect(preview.franchiseName).toBe("Naruto");
     expect(preview.canonicalCharacterCount).toBe(canonical);
     expect(preview.runtimeCharacterCount).toBe(runtime);
-    expect(preview.requiredCharacterCount).toBe(6);
-    expect(runtime).toBeLessThan(6);
-    expect(preview.shortfall).toBe(6 - runtime);
+    expect(preview.requiredCharacterCount).toBe(20);
+    expect(runtime).toBeLessThan(20);
+    expect(preview.shortfall).toBe(20 - runtime);
     expect(preview.isSufficient).toBe(false);
     expect(preview.reason).toContain("Naruto");
     expect(preview.reason).toContain(`${runtime} eligible runtime character`);
-    expect(preview.reason).toContain("6 total picks");
+    expect(preview.reason).toContain("20 total picks");
     expect(preview.reason).toContain("Passes");
   });
 
@@ -103,7 +103,7 @@ describe("draft pool preview", () => {
     const emptyCategory = getDraftPoolPreview(
       createConfig({
         universe: "anime",
-        franchiseId: "naruto",
+        franchiseId: "bleach",
         category: "villains",
         teamSize: 3,
       }),
