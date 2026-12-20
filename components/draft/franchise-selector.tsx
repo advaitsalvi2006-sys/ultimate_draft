@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 
 import { useDraftSetup } from "@/components/draft/draft-setup-context";
 import { CheckGlyph, LayersGlyph } from "@/components/ui/glyphs";
@@ -8,6 +8,7 @@ import {
   getFranchiseKindLabel,
   getFranchiseOptions,
   universeRequiresFranchise,
+  type FranchiseAvailabilityStatus,
   type FranchiseOption,
 } from "@/lib/draft-franchise";
 import {
@@ -16,7 +17,6 @@ import {
   type TeamSize,
 } from "@/lib/draft-config";
 import { getDraftPoolPreview } from "@/lib/draft-pool-preview";
-import type { FranchiseReadinessStatus } from "@/lib/catalog/types";
 import { UNIVERSE_MAP, type Universe } from "@/lib/universes";
 
 const CARD_ACCENTS = [
@@ -30,17 +30,17 @@ const CARD_ACCENTS = [
   { from: "#059669", to: "#84cc16" },
 ] as const;
 
-const READINESS_DISPLAY: Record<
-  FranchiseReadinessStatus,
+const AVAILABILITY_DISPLAY: Record<
+  FranchiseAvailabilityStatus,
   { label: string; badgeClass: string; dotClass: string }
 > = {
   ready: {
-    label: "Draft ready",
+    label: "Ready",
     badgeClass: "border-emerald-300/80 bg-emerald-50/95 text-emerald-900",
     dotClass: "bg-emerald-500",
   },
-  populated: {
-    label: "Partially populated",
+  limited: {
+    label: "Limited",
     badgeClass: "border-amber-300/80 bg-amber-50/95 text-amber-950",
     dotClass: "bg-amber-500",
   },
@@ -121,16 +121,35 @@ export function FranchiseSelector({
   showErrors?: boolean;
 }) {
   const { setup, update, errors } = useDraftSetup();
+  const options = useMemo(
+    () =>
+      getFranchiseOptions(setup.universe, {
+        teamSize: setup.teamSize,
+        category: setup.category,
+      }),
+    [setup.category, setup.teamSize, setup.universe],
+  );
 
   if (!universeRequiresFranchise(setup.universe)) return null;
 
   const universe = UNIVERSE_MAP[setup.universe];
-  const options = getFranchiseOptions(setup.universe);
   const selected = options.find(
     (option) => option.franchise.id === setup.franchiseId,
   );
-  const selectableCount = options.filter((option) => option.selectable).length;
-  const emptyCount = options.length - selectableCount;
+  const readyCount = options.filter(
+    (option) => option.availability.status === "ready",
+  ).length;
+  const limitedCount = options.filter(
+    (option) => option.availability.status === "limited",
+  ).length;
+  const emptyCount = options.filter(
+    (option) => option.availability.status === "unpopulated",
+  ).length;
+  const aggregateOption = options.find(
+    (option) =>
+      option.franchise.kind === "aggregate" &&
+      option.availability.supportsCurrentRules,
+  );
   const showMissingError = showErrors && !selected?.selectable;
   const selectedPreview = selected?.selectable
     ? getDraftPoolPreview(buildDraftConfig(setup))
@@ -155,7 +174,10 @@ export function FranchiseSelector({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-emerald-100">
-            {selectableCount} selectable
+            {readyCount} ready
+          </span>
+          <span className="rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-amber-100">
+            {limitedCount} limited
           </span>
           <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-ink-muted">
             {emptyCount} empty
@@ -197,6 +219,8 @@ export function FranchiseSelector({
                   index={index}
                   selected={isSelected}
                   universeName={universe.name}
+                  teamSize={setup.teamSize}
+                  categoryLabel={categoryLabel}
                   onSelect={() =>
                     update({ franchiseId: option.franchise.id })
                   }
@@ -210,10 +234,17 @@ export function FranchiseSelector({
           universe={universe}
           selected={selected}
           selectedPreview={selectedPreview}
-          selectableCount={selectableCount}
+          readyCount={readyCount}
+          limitedCount={limitedCount}
           emptyCount={emptyCount}
           teamSize={setup.teamSize}
           categoryLabel={categoryLabel}
+          aggregateOption={aggregateOption}
+          onSelectAggregate={() => {
+            if (aggregateOption) {
+              update({ franchiseId: aggregateOption.franchise.id });
+            }
+          }}
         />
       </div>
     </section>
@@ -231,9 +262,9 @@ function FranchiseArtwork({
   index: number;
   universeName: string;
 }) {
-  const { franchise, readiness, selectable } = option;
+  const { franchise, selectable, availability } = option;
   const monogram = getMonogram(franchise.name);
-  const display = READINESS_DISPLAY[readiness.status];
+  const display = AVAILABILITY_DISPLAY[availability.status];
 
   return (
     <span
@@ -295,6 +326,8 @@ function FranchiseCard({
   index,
   selected,
   universeName,
+  teamSize,
+  categoryLabel,
   onSelect,
 }: {
   option: FranchiseOption;
@@ -302,18 +335,34 @@ function FranchiseCard({
   index: number;
   selected: boolean;
   universeName: string;
+  teamSize: TeamSize;
+  categoryLabel: string;
   onSelect: () => void;
 }) {
-  const { franchise, readiness, selectable } = option;
-  const display = READINESS_DISPLAY[readiness.status];
+  const { franchise, readiness, selectable, availability } = option;
+  const display = AVAILABILITY_DISPLAY[availability.status];
   const kindLabel = getFranchiseKindLabel(franchise.kind);
   const summary = getFranchiseSummary({ ...option, universeName });
+  const largestSupportedTeamSize =
+    availability.supportedTeamSizes[
+      availability.supportedTeamSizes.length - 1
+    ];
+  const supportLine =
+    availability.status === "unpopulated"
+      ? "No canonical characters. Locked until the roster is populated."
+      : availability.supportsCurrentRules
+        ? `Supports ${teamSize} per player with ${categoryLabel}: ${availability.runtimeCharacterCount} eligible.`
+        : largestSupportedTeamSize
+          ? `Short by ${availability.shortfall} at ${teamSize} per player. ${largestSupportedTeamSize} per player works.`
+          : `Short by ${availability.shortfall} at ${teamSize} per player. No supported team size with ${categoryLabel}.`;
 
   return (
     <article
       className={`group relative rounded-[1.75rem] transition-all duration-500 focus-within:ring-4 focus-within:ring-cyan-300/85 focus-within:ring-offset-4 focus-within:ring-offset-[#0a1128] ${
         selected
-          ? "surface-bright -translate-y-1 ring-2 ring-brand-violet/80 shadow-[0_32px_80px_-34px_rgba(124,77,255,0.9),0_18px_44px_-30px_rgba(3,8,31,0.7)]"
+          ? availability.status === "ready"
+            ? "surface-bright -translate-y-1 ring-2 ring-brand-violet/80 shadow-[0_32px_80px_-34px_rgba(124,77,255,0.9),0_18px_44px_-30px_rgba(3,8,31,0.7)]"
+            : "surface-bright -translate-y-1 ring-2 ring-amber-500/80 shadow-[0_32px_80px_-34px_rgba(245,165,36,0.75),0_18px_44px_-30px_rgba(3,8,31,0.7)]"
           : selectable
             ? "surface-bright hover:-translate-y-1 hover:ring-2 hover:ring-cyan-300/60 hover:shadow-[0_30px_70px_-32px_rgba(61,125,255,0.7)]"
             : "border border-white/10 bg-white/[0.025] shadow-[0_20px_50px_-36px_rgba(2,7,24,0.9)]"
@@ -323,7 +372,11 @@ function FranchiseCard({
         type="button"
         disabled={!selectable}
         aria-pressed={selected}
-        aria-label={`${franchise.name}, ${kindLabel}, ${display.label}. Canonical characters: ${readiness.canonicalCharacterCount}. Runtime characters: ${readiness.runtimeCharacterCount}. ${
+        aria-label={`${franchise.name}, ${kindLabel}, ${display.label}. Eligible runtime characters for ${teamSize} per player and ${categoryLabel}: ${availability.runtimeCharacterCount}. Required: ${availability.requiredCharacterCount}. ${
+          availability.supportsCurrentRules
+            ? "This franchise supports the current rules."
+            : `Short by ${availability.shortfall}.`
+        } Canonical characters: ${readiness.canonicalCharacterCount}. Runtime characters: ${readiness.runtimeCharacterCount}. ${
           selectable
             ? summary
             : "Empty pool. This franchise cannot be selected until characters are added."
@@ -355,7 +408,13 @@ function FranchiseCard({
               {kindLabel}
             </span>
             {selected && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#5b36d6]/20 bg-[#5b36d6]/10 px-2 py-1 text-[0.55rem] font-bold uppercase tracking-[0.12em] text-[#4b29c9]">
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[0.55rem] font-bold uppercase tracking-[0.12em] ${
+                  availability.status === "ready"
+                    ? "border-[#5b36d6]/20 bg-[#5b36d6]/10 text-[#4b29c9]"
+                    : "border-amber-600/25 bg-amber-50 text-amber-950"
+                }`}
+              >
                 <CheckGlyph className="h-3 w-3" />
                 Selected
               </span>
@@ -413,23 +472,29 @@ function FranchiseCard({
                   selectable ? "text-ink-on-bright/50" : "text-white/35"
                 }`}
               >
-                Runtime
+                Eligible now
               </span>
               <span
                 className={`mt-0.5 block font-display text-lg font-extrabold leading-none ${
                   selectable ? "text-ink-on-bright" : "text-white/55"
                 }`}
               >
-                {readiness.runtimeCharacterCount}
+                {availability.runtimeCharacterCount}
               </span>
             </span>
           </span>
 
-          {!selectable && (
-            <span className="mt-3 block border-t border-white/8 pt-2.5 text-[0.68rem] leading-relaxed text-white/35">
-              Empty pool. Locked until canonical characters are added.
-            </span>
-          )}
+          <span
+            className={`mt-3 block border-t pt-2.5 text-[0.68rem] leading-relaxed ${
+              availability.status === "unpopulated"
+                ? "border-white/8 text-white/35"
+                : availability.supportsCurrentRules
+                  ? "border-emerald-700/15 text-emerald-900"
+                  : "border-amber-700/15 text-amber-900"
+            }`}
+          >
+            {supportLine}
+          </span>
         </span>
       </button>
     </article>
@@ -440,24 +505,40 @@ function FranchiseDetail({
   universe,
   selected,
   selectedPreview,
-  selectableCount,
+  readyCount,
+  limitedCount,
   emptyCount,
   teamSize,
   categoryLabel,
+  aggregateOption,
+  onSelectAggregate,
 }: {
   universe: Universe;
   selected: FranchiseOption | undefined;
   selectedPreview: ReturnType<typeof getDraftPoolPreview> | null;
-  selectableCount: number;
+  readyCount: number;
+  limitedCount: number;
   emptyCount: number;
   teamSize: TeamSize;
   categoryLabel: string;
+  aggregateOption: FranchiseOption | undefined;
+  onSelectAggregate: () => void;
 }) {
   const display = selected
-    ? READINESS_DISPLAY[selected.readiness.status]
+    ? AVAILABILITY_DISPLAY[selected.availability.status]
     : undefined;
   const poolReady = selectedPreview !== null && selectedPreview.isSufficient;
   const hasPreview = selected !== undefined && selectedPreview !== null;
+  const largestSupportedTeamSize = selected
+    ? selected.availability.supportedTeamSizes[
+        selected.availability.supportedTeamSizes.length - 1
+      ]
+    : undefined;
+  const canUseAggregate =
+    selected !== undefined &&
+    !selected.availability.supportsCurrentRules &&
+    aggregateOption !== undefined &&
+    aggregateOption.availability.supportsCurrentRules;
 
   return (
     <aside
@@ -567,6 +648,14 @@ function FranchiseDetail({
                 label: "Runtime characters",
                 value: `${selected.readiness.runtimeCharacterCount}`,
               },
+              {
+                label: `Eligible now · ${categoryLabel}`,
+                value: `${selected.availability.runtimeCharacterCount}`,
+              },
+              {
+                label: `Required · ${teamSize} per player`,
+                value: `${selected.availability.requiredCharacterCount}`,
+              },
             ].map((row) => (
               <div
                 key={row.label}
@@ -606,8 +695,43 @@ function FranchiseDetail({
               >
                 {poolReady
                   ? `${selectedPreview.runtimeCharacterCount} eligible runtime characters cover the ${selectedPreview.requiredCharacterCount} picks required at ${teamSize} per player.`
-                  : `${selectedPreview.runtimeCharacterCount} eligible runtime characters match ${categoryLabel}; this ${teamSize}-per-player setup needs ${selectedPreview.requiredCharacterCount} picks. Choose a larger pool or adjust team size and category in Rules.`}
+                  : `${selectedPreview.runtimeCharacterCount} eligible runtime characters match the ${categoryLabel} filter; ${teamSize} per player needs ${selectedPreview.requiredCharacterCount}.`}
               </p>
+
+              {!poolReady && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-xs leading-relaxed text-amber-950/70">
+                    {largestSupportedTeamSize
+                      ? `Try ${largestSupportedTeamSize} per player, which this scope can support.`
+                      : `No standard team size fits this category. Broaden the category or choose a larger scope.`}
+                  </p>
+                  {selected.availability.supportedCategories.length > 0 && (
+                    <p className="text-xs leading-relaxed text-amber-950/70">
+                      At {teamSize} per player, try{" "}
+                      {selected.availability.supportedCategories
+                        .map(
+                          (category) =>
+                            CHARACTER_CATEGORIES.find(
+                              (item) => item.id === category,
+                            )?.label ?? category,
+                        )
+                        .join(" or ")}
+                      .
+                    </p>
+                  )}
+                  {canUseAggregate && aggregateOption && (
+                    <button
+                      type="button"
+                      onClick={onSelectAggregate}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-amber-700/25 bg-white/75 px-3.5 py-2 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-amber-950 transition-colors hover:bg-white"
+                    >
+                      Use {aggregateOption.franchise.name} ·{" "}
+                      {aggregateOption.availability.runtimeCharacterCount}{" "}
+                      eligible
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -626,13 +750,21 @@ function FranchiseDetail({
             universe union. Pick any available card to unlock the next step.
           </p>
 
-          <div className="relative mt-5 grid grid-cols-2 gap-2">
+          <div className="relative mt-5 grid grid-cols-3 gap-2">
             <div className="rounded-2xl border border-emerald-600/15 bg-emerald-50/80 px-3 py-3">
               <p className="font-display text-[0.54rem] font-bold uppercase tracking-[0.16em] text-emerald-800/70">
-                Selectable
+                Ready
               </p>
               <p className="mt-1 font-display text-2xl font-extrabold leading-none text-emerald-900">
-                {selectableCount}
+                {readyCount}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-amber-600/15 bg-amber-50/80 px-3 py-3">
+              <p className="font-display text-[0.54rem] font-bold uppercase tracking-[0.16em] text-amber-900/70">
+                Limited
+              </p>
+              <p className="mt-1 font-display text-2xl font-extrabold leading-none text-amber-950">
+                {limitedCount}
               </p>
             </div>
             <div className="rounded-2xl border border-ink-on-bright/10 bg-white/65 px-3 py-3">
@@ -645,7 +777,7 @@ function FranchiseDetail({
             </div>
           </div>
 
-          {selectableCount === 0 ? (
+          {readyCount + limitedCount === 0 ? (
             <p
               role="alert"
               className="relative mt-5 rounded-2xl border border-rose-500/25 bg-rose-50/85 px-4 py-3.5 text-xs leading-relaxed text-rose-950/75"
@@ -655,10 +787,10 @@ function FranchiseDetail({
             </p>
           ) : (
             <p className="relative mt-5 rounded-2xl border border-dashed border-ink-on-bright/15 bg-white/45 px-4 py-3.5 text-xs leading-relaxed text-ink-on-bright/55">
-              Partially populated franchises can be selected. The pool preview
-              will tell you whether the current team size and category filter
-              have enough runtime characters. Unpopulated franchises stay
-              locked until characters are added.
+              Availability is recalculated from the selected team size and
+              category. Limited franchises stay selectable because a smaller
+              board or broader category may still work; unpopulated franchises
+              stay locked until characters are added.
             </p>
           )}
         </>
