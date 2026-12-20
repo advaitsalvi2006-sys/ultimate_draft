@@ -7,7 +7,7 @@ import { useDraftArena } from "@/components/draft/draft-arena-context";
 import { CharacterCard } from "@/components/arena/character-card";
 import { TeamPanel } from "@/components/arena/team-panel";
 import { ArrowGlyph, CheckGlyph, CpuGlyph, TrophyGlyph, UsersGlyph } from "@/components/ui/glyphs";
-import { Eyebrow, Pill } from "@/components/ui/primitives";
+import { Eyebrow } from "@/components/ui/primitives";
 import { FRANCHISE_MAP } from "@/lib/catalog/franchises";
 import { CHARACTER_CATEGORIES, CPU_DIFFICULTIES } from "@/lib/draft-config";
 import type { DraftPlayerId, DraftState } from "@/lib/draft-engine";
@@ -387,9 +387,20 @@ export function ArenaShell() {
                 style={{ background: `${universe.accent}33` }}
               />
               <div className="relative">
-                <Pill tone={setupBlocked ? "amber" : "cyan"}>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] ${
+                    setupBlocked
+                      ? "border-amber-600/25 bg-amber-50/90 text-amber-950"
+                      : "border-emerald-600/20 bg-emerald-50/90 text-emerald-900"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      setupBlocked ? "bg-amber-500" : "bg-emerald-500"
+                    }`}
+                  />
                   {setupBlocked ? "Blocked" : "Ready"}
-                </Pill>
+                </span>
                 <h2 className="mt-5 font-display text-3xl font-extrabold uppercase tracking-[0.02em] text-ink-on-bright">
                   {config.players.one} vs {config.players.two ?? "Player 2"}
                 </h2>
