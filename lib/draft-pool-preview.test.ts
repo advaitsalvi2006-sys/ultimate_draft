@@ -102,8 +102,8 @@ describe("draft pool preview", () => {
 
     const emptyCategory = getDraftPoolPreview(
       createConfig({
-        universe: "anime",
-        franchiseId: "bleach",
+        universe: "cartoons",
+        franchiseId: "scooby-doo",
         category: "villains",
         teamSize: 3,
       }),

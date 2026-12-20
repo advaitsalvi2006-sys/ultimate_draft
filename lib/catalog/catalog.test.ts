@@ -146,6 +146,33 @@ const EXPECTED_PRIMARY_FRANCHISES: Record<string, string> = {
   "anime-doma": "demon-slayer",
   "anime-kokushibo": "demon-slayer",
   "anime-gyutaro": "demon-slayer",
+  "anime-rukia": "bleach",
+  "anime-uryu": "bleach",
+  "anime-kenpachi": "bleach",
+  "anime-renji": "bleach",
+  "anime-aizen": "bleach",
+  "anime-ulquiorra": "bleach",
+  "anime-yhwach": "bleach",
+  "anime-grimmjow": "bleach",
+  "anime-gin": "bleach",
+  "anime-genos": "one-punch-man",
+  "anime-tatsumaki": "one-punch-man",
+  "anime-bang": "one-punch-man",
+  "anime-mumen-rider": "one-punch-man",
+  "anime-boros": "one-punch-man",
+  "anime-garou": "one-punch-man",
+  "anime-orochi": "one-punch-man",
+  "anime-deep-sea-king": "one-punch-man",
+  "anime-sonic": "one-punch-man",
+  "anime-yuno": "black-clover",
+  "anime-noelle": "black-clover",
+  "anime-yami": "black-clover",
+  "anime-mereoleona": "black-clover",
+  "anime-licht": "black-clover",
+  "anime-dante": "black-clover",
+  "anime-zagred": "black-clover",
+  "anime-patry": "black-clover",
+  "anime-vetto": "black-clover",
   "cartoons-asterix": "asterix",
   "cartoons-obelix": "asterix",
   "cartoons-scooby-doo": "scooby-doo",
@@ -266,14 +293,14 @@ describe("canonical character catalog", () => {
       ]),
     );
 
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(143);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(170);
     expect(primaryFranchises).toEqual(EXPECTED_PRIMARY_FRANCHISES);
   });
 
   it("separates canonical characters from synthetic variants", () => {
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(143);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(170);
     expect(SYNTHETIC_CATALOG_VARIANTS).toHaveLength(180);
-    expect(ALL_CATALOG_CHARACTERS).toHaveLength(323);
+    expect(ALL_CATALOG_CHARACTERS).toHaveLength(350);
 
     const canonicalIds = new Set(
       CANONICAL_CATALOG_CHARACTERS.map((character) => character.id),
@@ -635,6 +662,129 @@ describe("Anime Batch C roster", () => {
   });
 });
 
+describe("Anime Batch D roster", () => {
+  const BATCH_D_ADDITIONS = {
+    bleach: {
+      heroes: [
+        "anime-rukia",
+        "anime-uryu",
+        "anime-kenpachi",
+        "anime-renji",
+      ],
+      villains: [
+        "anime-aizen",
+        "anime-ulquiorra",
+        "anime-yhwach",
+        "anime-grimmjow",
+        "anime-gin",
+      ],
+    },
+    "one-punch-man": {
+      heroes: [
+        "anime-genos",
+        "anime-tatsumaki",
+        "anime-bang",
+        "anime-mumen-rider",
+      ],
+      villains: [
+        "anime-boros",
+        "anime-garou",
+        "anime-orochi",
+        "anime-deep-sea-king",
+        "anime-sonic",
+      ],
+    },
+    "black-clover": {
+      heroes: [
+        "anime-yuno",
+        "anime-noelle",
+        "anime-yami",
+        "anime-mereoleona",
+      ],
+      villains: [
+        "anime-licht",
+        "anime-dante",
+        "anime-zagred",
+        "anime-patry",
+        "anime-vetto",
+      ],
+    },
+  } as const;
+  const BATCH_D_IDS = Object.values(BATCH_D_ADDITIONS).flatMap((groups) => [
+    ...groups.heroes,
+    ...groups.villains,
+  ]);
+
+  it("adds 27 unique and valid canonical characters", () => {
+    expect(BATCH_D_IDS).toHaveLength(27);
+    expect(new Set(BATCH_D_IDS).size).toBe(27);
+
+    for (const id of BATCH_D_IDS) {
+      const character = CANONICAL_CATALOG_CHARACTERS.find(
+        (entry) => entry.id === id,
+      );
+
+      expect(character).toBeDefined();
+      expect(character && isValidCharacter(character)).toBe(true);
+      expect(character?.universe).toBe("anime");
+    }
+  });
+
+  it("assigns each addition to the approved franchise and category", () => {
+    for (const [franchiseId, groups] of Object.entries(BATCH_D_ADDITIONS)) {
+      for (const [group, ids] of Object.entries(groups)) {
+        const expectedCategory = group === "heroes" ? "hero" : "villain";
+
+        for (const id of ids) {
+          const character = CANONICAL_CATALOG_CHARACTERS.find(
+            (entry) => entry.id === id,
+          );
+
+          expect(character?.category).toBe(expectedCategory);
+          expect(character?.primaryFranchiseId).toBe(franchiseId);
+          expect(character?.franchiseIds).toContain(franchiseId);
+          expect(character?.franchiseIds).toContain("anime-multiverse");
+        }
+      }
+    }
+  });
+
+  it("does not duplicate aliases or identities", () => {
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Ichigo Kurosaki"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Saitama"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Asta"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.some((character) => character.id === "anime-orochi"),
+    ).toBe(true);
+    expect(
+      ANIME_CHARACTERS.some((character) => character.id === "anime-orochimaru"),
+    ).toBe(true);
+  });
+
+  it("makes Bleach, One-Punch Man and Black Clover playable at 5v5 All", () => {
+    for (const franchiseId of [
+      "bleach",
+      "one-punch-man",
+      "black-clover",
+    ] as const) {
+      const readiness = getFranchiseReadiness(franchiseId);
+      const pool = resolveCharacterPool({
+        scope: { universeId: "anime", franchiseId },
+        category: "all",
+      });
+
+      expect(readiness.runtimeCharacterCount).toBeGreaterThanOrEqual(10);
+      expect(pool.characters.length).toBeGreaterThanOrEqual(10);
+    }
+  });
+});
+
 describe("franchise registry readiness", () => {
   it("never marks an unpopulated requested franchise as ready", () => {
     for (const franchiseId of UNPOPULATED_REQUESTED_FRANCHISES) {
@@ -698,8 +848,8 @@ describe("franchise-aware character pool resolver", () => {
       includeVariants: true,
     });
 
-    expect(canonicalPool.characters).toHaveLength(83);
-    expect(runtimePool.characters).toHaveLength(83);
+    expect(canonicalPool.characters).toHaveLength(110);
+    expect(runtimePool.characters).toHaveLength(110);
     expect(
       canonicalPool.characters.every(
         (character) => character.universe === "anime",

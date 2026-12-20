@@ -244,7 +244,7 @@ describe("franchise availability for the selected rules", () => {
 
     expect(availability?.status).toBe("ready");
     expect(availability?.supportsCurrentRules).toBe(true);
-    expect(availability?.runtimeCharacterCount).toBe(83);
+    expect(availability?.runtimeCharacterCount).toBe(110);
     expect(availability?.shortfall).toBe(0);
   });
 
@@ -253,6 +253,23 @@ describe("franchise availability for the selected rules", () => {
       "attack-on-titan",
       "death-note",
       "hunter-x-hunter",
+    ] as const) {
+      const availability = getFranchiseAvailability(franchiseId, {
+        teamSize: 5,
+        category: "all",
+      });
+
+      expect(availability?.status).toBe("ready");
+      expect(availability?.supportsCurrentRules).toBe(true);
+      expect(availability?.runtimeCharacterCount).toBe(10);
+    }
+  });
+
+  it("reports the Batch D franchises as ready at 5v5", () => {
+    for (const franchiseId of [
+      "bleach",
+      "one-punch-man",
+      "black-clover",
     ] as const) {
       const availability = getFranchiseAvailability(franchiseId, {
         teamSize: 5,
