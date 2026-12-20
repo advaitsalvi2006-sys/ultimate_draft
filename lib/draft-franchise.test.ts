@@ -210,7 +210,7 @@ describe("franchise availability for the selected rules", () => {
     expect(villains?.status).toBe("limited");
   });
 
-  it("supports Dragon Ball at 3v3 and 5v5 while Demon Slayer stays limited", () => {
+  it("supports Dragon Ball and Demon Slayer at 3v3 and 5v5", () => {
     const dragonThree = getFranchiseAvailability("dragon-ball", {
       teamSize: 3,
       category: "all",
@@ -231,9 +231,9 @@ describe("franchise availability for the selected rules", () => {
     expect(dragonThree?.status).toBe("ready");
     expect(dragonFive?.status).toBe("ready");
     expect(dragonFive?.runtimeCharacterCount).toBe(10);
-    expect(demonThree?.status).toBe("limited");
-    expect(demonFive?.status).toBe("limited");
-    expect(demonFive?.runtimeCharacterCount).toBe(2);
+    expect(demonThree?.status).toBe("ready");
+    expect(demonFive?.status).toBe("ready");
+    expect(demonFive?.runtimeCharacterCount).toBe(10);
   });
 
   it("keeps Anime Multiverse ready at 5v5", () => {
@@ -244,7 +244,7 @@ describe("franchise availability for the selected rules", () => {
 
     expect(availability?.status).toBe("ready");
     expect(availability?.supportsCurrentRules).toBe(true);
-    expect(availability?.runtimeCharacterCount).toBe(66);
+    expect(availability?.runtimeCharacterCount).toBe(83);
     expect(availability?.shortfall).toBe(0);
   });
 

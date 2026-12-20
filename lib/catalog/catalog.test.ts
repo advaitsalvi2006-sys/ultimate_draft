@@ -129,6 +129,23 @@ const EXPECTED_PRIMARY_FRANCHISES: Record<string, string> = {
   "anime-chrollo": "hunter-x-hunter",
   "anime-neferpitou": "hunter-x-hunter",
   "anime-illumi": "hunter-x-hunter",
+  "anime-megumi": "jujutsu-kaisen",
+  "anime-nobara": "jujutsu-kaisen",
+  "anime-gojo": "jujutsu-kaisen",
+  "anime-maki": "jujutsu-kaisen",
+  "anime-sukuna": "jujutsu-kaisen",
+  "anime-mahito": "jujutsu-kaisen",
+  "anime-kenjaku": "jujutsu-kaisen",
+  "anime-jogo": "jujutsu-kaisen",
+  "anime-toji": "jujutsu-kaisen",
+  "anime-nezuko": "demon-slayer",
+  "anime-zenitsu": "demon-slayer",
+  "anime-inosuke": "demon-slayer",
+  "anime-giyu": "demon-slayer",
+  "anime-akaza": "demon-slayer",
+  "anime-doma": "demon-slayer",
+  "anime-kokushibo": "demon-slayer",
+  "anime-gyutaro": "demon-slayer",
   "cartoons-asterix": "asterix",
   "cartoons-obelix": "asterix",
   "cartoons-scooby-doo": "scooby-doo",
@@ -249,14 +266,14 @@ describe("canonical character catalog", () => {
       ]),
     );
 
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(126);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(143);
     expect(primaryFranchises).toEqual(EXPECTED_PRIMARY_FRANCHISES);
   });
 
   it("separates canonical characters from synthetic variants", () => {
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(126);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(143);
     expect(SYNTHETIC_CATALOG_VARIANTS).toHaveLength(180);
-    expect(ALL_CATALOG_CHARACTERS).toHaveLength(306);
+    expect(ALL_CATALOG_CHARACTERS).toHaveLength(323);
 
     const canonicalIds = new Set(
       CANONICAL_CATALOG_CHARACTERS.map((character) => character.id),
@@ -521,6 +538,103 @@ describe("Anime Batch A roster", () => {
   });
 });
 
+describe("Anime Batch C roster", () => {
+  const BATCH_C_ADDITIONS = {
+    "jujutsu-kaisen": {
+      heroes: [
+        "anime-megumi",
+        "anime-nobara",
+        "anime-gojo",
+        "anime-maki",
+      ],
+      villains: [
+        "anime-sukuna",
+        "anime-mahito",
+        "anime-kenjaku",
+        "anime-jogo",
+        "anime-toji",
+      ],
+    },
+    "demon-slayer": {
+      heroes: [
+        "anime-nezuko",
+        "anime-zenitsu",
+        "anime-inosuke",
+        "anime-giyu",
+      ],
+      villains: [
+        "anime-akaza",
+        "anime-doma",
+        "anime-kokushibo",
+        "anime-gyutaro",
+      ],
+    },
+  } as const;
+  const BATCH_C_IDS = Object.values(BATCH_C_ADDITIONS).flatMap((groups) => [
+    ...groups.heroes,
+    ...groups.villains,
+  ]);
+
+  it("adds 17 unique and valid canonical characters", () => {
+    expect(BATCH_C_IDS).toHaveLength(17);
+    expect(new Set(BATCH_C_IDS).size).toBe(17);
+
+    for (const id of BATCH_C_IDS) {
+      const character = CANONICAL_CATALOG_CHARACTERS.find(
+        (entry) => entry.id === id,
+      );
+
+      expect(character).toBeDefined();
+      expect(character && isValidCharacter(character)).toBe(true);
+      expect(character?.universe).toBe("anime");
+    }
+  });
+
+  it("assigns each addition to the approved franchise and category", () => {
+    for (const [franchiseId, groups] of Object.entries(BATCH_C_ADDITIONS)) {
+      for (const [group, ids] of Object.entries(groups)) {
+        const expectedCategory = group === "heroes" ? "hero" : "villain";
+
+        for (const id of ids) {
+          const character = CANONICAL_CATALOG_CHARACTERS.find(
+            (entry) => entry.id === id,
+          );
+
+          expect(character?.category).toBe(expectedCategory);
+          expect(character?.primaryFranchiseId).toBe(franchiseId);
+          expect(character?.franchiseIds).toContain(franchiseId);
+          expect(character?.franchiseIds).toContain("anime-multiverse");
+        }
+      }
+    }
+  });
+
+  it("does not duplicate aliases or identities", () => {
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Yuji Itadori"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Tanjiro Kamado"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Muzan Kibutsuji"),
+    ).toHaveLength(1);
+  });
+
+  it("makes Jujutsu Kaisen and Demon Slayer playable at 5v5 All", () => {
+    for (const franchiseId of ["jujutsu-kaisen", "demon-slayer"] as const) {
+      const readiness = getFranchiseReadiness(franchiseId);
+      const pool = resolveCharacterPool({
+        scope: { universeId: "anime", franchiseId },
+        category: "all",
+      });
+
+      expect(readiness.runtimeCharacterCount).toBeGreaterThanOrEqual(10);
+      expect(pool.characters.length).toBeGreaterThanOrEqual(10);
+    }
+  });
+});
+
 describe("franchise registry readiness", () => {
   it("never marks an unpopulated requested franchise as ready", () => {
     for (const franchiseId of UNPOPULATED_REQUESTED_FRANCHISES) {
@@ -584,8 +698,8 @@ describe("franchise-aware character pool resolver", () => {
       includeVariants: true,
     });
 
-    expect(canonicalPool.characters).toHaveLength(66);
-    expect(runtimePool.characters).toHaveLength(66);
+    expect(canonicalPool.characters).toHaveLength(83);
+    expect(runtimePool.characters).toHaveLength(83);
     expect(
       canonicalPool.characters.every(
         (character) => character.universe === "anime",
