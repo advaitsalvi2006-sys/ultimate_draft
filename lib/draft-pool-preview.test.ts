@@ -120,7 +120,6 @@ describe("draft pool preview", () => {
     const cases = [
       { franchiseId: "not-a-franchise", expected: "does not exist" },
       { franchiseId: "dc-universe", expected: "does not belong" },
-      { franchiseId: "attack-on-titan", expected: "no draftable characters" },
     ];
 
     for (const { franchiseId, expected } of cases) {
@@ -144,6 +143,20 @@ describe("draft pool preview", () => {
       expect(preview?.shortfall).toBe(6);
       expect(preview?.reason).toContain(expected);
     }
+
+    const ben10 = getDraftPoolPreview(
+      createConfig({
+        universe: "cartoons",
+        franchiseId: "ben-10",
+        teamSize: 3,
+      }),
+    );
+
+    expect(ben10.isSufficient).toBe(false);
+    expect(ben10.runtimeCharacterCount).toBe(0);
+    expect(ben10.canonicalCharacterCount).toBe(0);
+    expect(ben10.shortfall).toBe(6);
+    expect(ben10.reason).toContain("no draftable characters");
 
     const multiverseWithFranchise = getDraftPoolPreview(
       createConfig({

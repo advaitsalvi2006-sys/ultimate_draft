@@ -29,7 +29,6 @@ import type {
 import { CATALOG_UNIVERSE_MAP } from "@/lib/catalog/universes";
 
 const UNPOPULATED_REQUESTED_FRANCHISES = [
-  "attack-on-titan",
   "ben-10",
   "adventure-time",
   "harry-potter",
@@ -102,6 +101,34 @@ const EXPECTED_PRIMARY_FRANCHISES: Record<string, string> = {
   "anime-cell": "dragon-ball",
   "anime-majin-buu": "dragon-ball",
   "anime-dabura": "dragon-ball",
+  "anime-eren": "attack-on-titan",
+  "anime-mikasa": "attack-on-titan",
+  "anime-armin": "attack-on-titan",
+  "anime-levi": "attack-on-titan",
+  "anime-erwin": "attack-on-titan",
+  "anime-reiner": "attack-on-titan",
+  "anime-zeke": "attack-on-titan",
+  "anime-annie": "attack-on-titan",
+  "anime-bertholdt": "attack-on-titan",
+  "anime-kenny": "attack-on-titan",
+  "anime-l": "death-note",
+  "anime-near": "death-note",
+  "anime-mello": "death-note",
+  "anime-soichiro": "death-note",
+  "anime-matsuda": "death-note",
+  "anime-aizawa": "death-note",
+  "anime-misa": "death-note",
+  "anime-mikami": "death-note",
+  "anime-takada": "death-note",
+  "anime-gon": "hunter-x-hunter",
+  "anime-killua": "hunter-x-hunter",
+  "anime-kurapika": "hunter-x-hunter",
+  "anime-leorio": "hunter-x-hunter",
+  "anime-netero": "hunter-x-hunter",
+  "anime-hisoka": "hunter-x-hunter",
+  "anime-chrollo": "hunter-x-hunter",
+  "anime-neferpitou": "hunter-x-hunter",
+  "anime-illumi": "hunter-x-hunter",
   "cartoons-asterix": "asterix",
   "cartoons-obelix": "asterix",
   "cartoons-scooby-doo": "scooby-doo",
@@ -222,14 +249,14 @@ describe("canonical character catalog", () => {
       ]),
     );
 
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(98);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(126);
     expect(primaryFranchises).toEqual(EXPECTED_PRIMARY_FRANCHISES);
   });
 
   it("separates canonical characters from synthetic variants", () => {
-    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(98);
-    expect(SYNTHETIC_CATALOG_VARIANTS).toHaveLength(200);
-    expect(ALL_CATALOG_CHARACTERS).toHaveLength(298);
+    expect(CANONICAL_CATALOG_CHARACTERS).toHaveLength(126);
+    expect(SYNTHETIC_CATALOG_VARIANTS).toHaveLength(180);
+    expect(ALL_CATALOG_CHARACTERS).toHaveLength(306);
 
     const canonicalIds = new Set(
       CANONICAL_CATALOG_CHARACTERS.map((character) => character.id),
@@ -377,6 +404,123 @@ describe("Anime Batch B roster", () => {
   });
 });
 
+describe("Anime Batch A roster", () => {
+  const BATCH_A_ADDITIONS = {
+    "attack-on-titan": {
+      heroes: [
+        "anime-eren",
+        "anime-mikasa",
+        "anime-armin",
+        "anime-levi",
+        "anime-erwin",
+      ],
+      villains: [
+        "anime-reiner",
+        "anime-zeke",
+        "anime-annie",
+        "anime-bertholdt",
+        "anime-kenny",
+      ],
+    },
+    "death-note": {
+      heroes: [
+        "anime-l",
+        "anime-near",
+        "anime-mello",
+        "anime-soichiro",
+        "anime-matsuda",
+        "anime-aizawa",
+      ],
+      villains: ["anime-misa", "anime-mikami", "anime-takada"],
+    },
+    "hunter-x-hunter": {
+      heroes: [
+        "anime-gon",
+        "anime-killua",
+        "anime-kurapika",
+        "anime-leorio",
+        "anime-netero",
+      ],
+      villains: [
+        "anime-hisoka",
+        "anime-chrollo",
+        "anime-neferpitou",
+        "anime-illumi",
+      ],
+    },
+  } as const;
+  const BATCH_A_IDS = Object.values(BATCH_A_ADDITIONS).flatMap((groups) => [
+    ...groups.heroes,
+    ...groups.villains,
+  ]);
+
+  it("adds 28 unique and valid canonical characters", () => {
+    expect(BATCH_A_IDS).toHaveLength(28);
+    expect(new Set(BATCH_A_IDS).size).toBe(28);
+
+    for (const id of BATCH_A_IDS) {
+      const character = CANONICAL_CATALOG_CHARACTERS.find(
+        (entry) => entry.id === id,
+      );
+
+      expect(character).toBeDefined();
+      expect(character && isValidCharacter(character)).toBe(true);
+      expect(character?.universe).toBe("anime");
+    }
+  });
+
+  it("assigns each addition to the approved franchise and category", () => {
+    for (const [franchiseId, groups] of Object.entries(BATCH_A_ADDITIONS)) {
+      for (const [group, ids] of Object.entries(groups)) {
+        const expectedCategory = group === "heroes" ? "hero" : "villain";
+
+        for (const id of ids) {
+          const character = CANONICAL_CATALOG_CHARACTERS.find(
+            (entry) => entry.id === id,
+          );
+
+          expect(character?.category).toBe(expectedCategory);
+          expect(character?.primaryFranchiseId).toBe(franchiseId);
+          expect(character?.franchiseIds).toContain(franchiseId);
+          expect(character?.franchiseIds).toContain("anime-multiverse");
+        }
+      }
+    }
+  });
+
+  it("does not duplicate aliases or identities", () => {
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Light Yagami"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Meruem"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.filter((character) => character.name === "Eren Yeager"),
+    ).toHaveLength(1);
+    expect(
+      ANIME_CHARACTERS.some((character) => character.name === "Kira"),
+    ).toBe(false);
+  });
+
+  it("makes Attack on Titan, Death Note and Hunter × Hunter playable at 5v5 All", () => {
+    for (const franchiseId of [
+      "attack-on-titan",
+      "death-note",
+      "hunter-x-hunter",
+    ] as const) {
+      const readiness = getFranchiseReadiness(franchiseId);
+      const pool = resolveCharacterPool({
+        scope: { universeId: "anime", franchiseId },
+        category: "all",
+      });
+
+      expect(readiness.runtimeCharacterCount).toBeGreaterThanOrEqual(10);
+      expect(pool.characters.length).toBeGreaterThanOrEqual(10);
+    }
+  });
+});
+
 describe("franchise registry readiness", () => {
   it("never marks an unpopulated requested franchise as ready", () => {
     for (const franchiseId of UNPOPULATED_REQUESTED_FRANCHISES) {
@@ -391,6 +535,7 @@ describe("franchise registry readiness", () => {
     expect(getFranchiseReadiness("naruto").status).toBe("populated");
     expect(getFranchiseReadiness("one-piece").status).toBe("populated");
     expect(getFranchiseReadiness("dragon-ball").status).toBe("populated");
+    expect(getFranchiseReadiness("attack-on-titan").status).toBe("populated");
     expect(getFranchiseReadiness("anime-multiverse").status).toBe("ready");
     expect(() => getFranchiseReadiness("not-a-franchise")).toThrow(
       /unknown catalog franchise/i,
@@ -406,7 +551,7 @@ describe("franchise-aware character pool resolver", () => {
     });
 
     expect(pool.canonicalCharacterCount).toBe(10);
-    expect(pool.syntheticVariantCount).toBe(5);
+    expect(pool.syntheticVariantCount).toBe(0);
     expect(
       pool.characters.every(
         (character) => character.primaryFranchiseId === "naruto",
@@ -421,7 +566,7 @@ describe("franchise-aware character pool resolver", () => {
     });
 
     expect(pool.canonicalCharacterCount).toBe(10);
-    expect(pool.syntheticVariantCount).toBe(5);
+    expect(pool.syntheticVariantCount).toBe(0);
     expect(
       pool.characters.every(
         (character) => character.primaryFranchiseId === "one-piece",
@@ -439,8 +584,8 @@ describe("franchise-aware character pool resolver", () => {
       includeVariants: true,
     });
 
-    expect(canonicalPool.characters).toHaveLength(38);
-    expect(runtimePool.characters).toHaveLength(58);
+    expect(canonicalPool.characters).toHaveLength(66);
+    expect(runtimePool.characters).toHaveLength(66);
     expect(
       canonicalPool.characters.every(
         (character) => character.universe === "anime",

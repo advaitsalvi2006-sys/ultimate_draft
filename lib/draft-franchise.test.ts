@@ -63,6 +63,9 @@ describe("franchise selection flow", () => {
     const attackOnTitan = options.find(
       (option) => option.franchise.id === "attack-on-titan",
     );
+    const ben10 = getFranchiseOptions("cartoons").find(
+      (option) => option.franchise.id === "ben-10",
+    );
 
     expect(naruto?.selectable).toBe(true);
     expect(naruto?.readiness.canonicalCharacterCount).toBe(
@@ -71,16 +74,21 @@ describe("franchise selection flow", () => {
     expect(naruto?.readiness.runtimeCharacterCount).toBe(
       charactersForFranchise("naruto", true).length,
     );
-    expect(naruto?.readiness.runtimeCharacterCount).toBeGreaterThan(
-      naruto?.readiness.canonicalCharacterCount ?? 0,
+    expect(naruto?.readiness.runtimeCharacterCount).toBe(
+      naruto?.readiness.canonicalCharacterCount,
     );
 
-    expect(attackOnTitan?.selectable).toBe(false);
-    expect(attackOnTitan?.readiness.status).toBe("unpopulated");
-    expect(attackOnTitan?.readiness.canonicalCharacterCount).toBe(0);
-    expect(attackOnTitan?.readiness.runtimeCharacterCount).toBe(0);
+    expect(attackOnTitan?.selectable).toBe(true);
+    expect(attackOnTitan?.readiness.status).toBe("populated");
+    expect(attackOnTitan?.readiness.canonicalCharacterCount).toBe(10);
+    expect(attackOnTitan?.readiness.runtimeCharacterCount).toBe(10);
 
-    expect(isFranchiseSelectable("anime", "attack-on-titan")).toBe(false);
+    expect(ben10?.selectable).toBe(false);
+    expect(ben10?.readiness.status).toBe("unpopulated");
+    expect(ben10?.readiness.canonicalCharacterCount).toBe(0);
+
+    expect(isFranchiseSelectable("cartoons", "ben-10")).toBe(false);
+    expect(isFranchiseSelectable("anime", "attack-on-titan")).toBe(true);
     expect(isFranchiseSelectable("anime", "not-a-franchise")).toBe(false);
     expect(isFranchiseSelectable("anime", "naruto")).toBe(true);
     expect(isFranchiseSelectable("marvel", "marvel-universe")).toBe(false);
@@ -92,6 +100,12 @@ describe("franchise selection flow", () => {
       isFranchiseSelectionComplete({
         universe: "anime",
         franchiseId: "attack-on-titan",
+      }),
+    ).toBe(true);
+    expect(
+      isFranchiseSelectionComplete({
+        universe: "cartoons",
+        franchiseId: "ben-10",
       }),
     ).toBe(false);
     expect(
@@ -147,13 +161,13 @@ describe("franchise availability for the selected rules", () => {
       category: "all",
     });
 
-    expect(atFive?.runtimeCharacterCount).toBe(15);
+    expect(atFive?.runtimeCharacterCount).toBe(10);
     expect(atFive?.requiredCharacterCount).toBe(10);
     expect(atFive?.shortfall).toBe(0);
     expect(atFive?.status).toBe("ready");
     expect(atFive?.supportsCurrentRules).toBe(true);
 
-    expect(atThree?.runtimeCharacterCount).toBe(15);
+    expect(atThree?.runtimeCharacterCount).toBe(10);
     expect(atThree?.requiredCharacterCount).toBe(6);
     expect(atThree?.shortfall).toBe(0);
     expect(atThree?.status).toBe("ready");
@@ -169,9 +183,9 @@ describe("franchise availability for the selected rules", () => {
 
     expect(naruto?.selectable).toBe(true);
     expect(naruto?.availability.status).toBe("limited");
-    expect(naruto?.availability.runtimeCharacterCount).toBe(15);
+    expect(naruto?.availability.runtimeCharacterCount).toBe(10);
     expect(naruto?.availability.requiredCharacterCount).toBe(20);
-    expect(naruto?.availability.shortfall).toBe(5);
+    expect(naruto?.availability.shortfall).toBe(10);
   });
 
   it("recalculates availability when the category changes", () => {
@@ -192,8 +206,8 @@ describe("franchise availability for the selected rules", () => {
     expect(heroes?.runtimeCharacterCount).toBe(5);
     expect(heroes?.status).toBe("limited");
     expect(heroes?.supportsCurrentRules).toBe(false);
-    expect(villains?.runtimeCharacterCount).toBe(10);
-    expect(villains?.status).toBe("ready");
+    expect(villains?.runtimeCharacterCount).toBe(5);
+    expect(villains?.status).toBe("limited");
   });
 
   it("supports Dragon Ball at 3v3 and 5v5 while Demon Slayer stays limited", () => {
@@ -216,10 +230,10 @@ describe("franchise availability for the selected rules", () => {
 
     expect(dragonThree?.status).toBe("ready");
     expect(dragonFive?.status).toBe("ready");
-    expect(dragonFive?.runtimeCharacterCount).toBe(15);
+    expect(dragonFive?.runtimeCharacterCount).toBe(10);
     expect(demonThree?.status).toBe("limited");
     expect(demonFive?.status).toBe("limited");
-    expect(demonFive?.runtimeCharacterCount).toBe(4);
+    expect(demonFive?.runtimeCharacterCount).toBe(2);
   });
 
   it("keeps Anime Multiverse ready at 5v5", () => {
@@ -230,18 +244,35 @@ describe("franchise availability for the selected rules", () => {
 
     expect(availability?.status).toBe("ready");
     expect(availability?.supportsCurrentRules).toBe(true);
-    expect(availability?.runtimeCharacterCount).toBe(58);
+    expect(availability?.runtimeCharacterCount).toBe(66);
     expect(availability?.shortfall).toBe(0);
   });
 
+  it("reports the Batch A franchises as ready at 5v5", () => {
+    for (const franchiseId of [
+      "attack-on-titan",
+      "death-note",
+      "hunter-x-hunter",
+    ] as const) {
+      const availability = getFranchiseAvailability(franchiseId, {
+        teamSize: 5,
+        category: "all",
+      });
+
+      expect(availability?.status).toBe("ready");
+      expect(availability?.supportsCurrentRules).toBe(true);
+      expect(availability?.runtimeCharacterCount).toBe(10);
+    }
+  });
+
   it("marks unpopulated franchises separately from limited franchises", () => {
-    const attackOnTitan = getFranchiseOptions("anime", {
+    const ben10 = getFranchiseOptions("cartoons", {
       teamSize: 3,
       category: "all",
-    }).find((option) => option.franchise.id === "attack-on-titan");
+    }).find((option) => option.franchise.id === "ben-10");
 
-    expect(attackOnTitan?.selectable).toBe(false);
-    expect(attackOnTitan?.availability.status).toBe("unpopulated");
-    expect(attackOnTitan?.availability.runtimeCharacterCount).toBe(0);
+    expect(ben10?.selectable).toBe(false);
+    expect(ben10?.availability.status).toBe("unpopulated");
+    expect(ben10?.availability.runtimeCharacterCount).toBe(0);
   });
 });

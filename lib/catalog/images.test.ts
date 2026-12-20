@@ -204,9 +204,9 @@ describe("character image coverage", () => {
     expect(coverage.byUniverse.marvel.canonical.available).toBe(1);
     expect(coverage.byUniverse.dc.canonical.total).toBe(12);
     expect(coverage.byUniverse.dc.canonical.available).toBe(0);
-    expect(coverage.byUniverse.anime.canonical.total).toBe(38);
-    expect(coverage.byUniverse.anime.canonical.missing).toBe(38);
-    expect(coverage.byUniverse.anime.synthetic.total).toBe(20);
+    expect(coverage.byUniverse.anime.canonical.total).toBe(66);
+    expect(coverage.byUniverse.anime.canonical.missing).toBe(66);
+    expect(coverage.byUniverse.anime.synthetic.total).toBe(0);
   });
 
   it("tracks Batch B Anime canonicals as missing images", () => {
@@ -245,7 +245,10 @@ describe("character image coverage", () => {
     expect(coverage.byFranchise.naruto.canonical.available).toBe(0);
     expect(coverage.byFranchise["one-piece"].canonical.total).toBe(10);
     expect(coverage.byFranchise["dragon-ball"].canonical.total).toBe(10);
-    expect(coverage.byFranchise["anime-multiverse"].canonical.total).toBe(38);
+    expect(coverage.byFranchise["attack-on-titan"].canonical.total).toBe(10);
+    expect(coverage.byFranchise["death-note"].canonical.total).toBe(10);
+    expect(coverage.byFranchise["hunter-x-hunter"].canonical.total).toBe(10);
+    expect(coverage.byFranchise["anime-multiverse"].canonical.total).toBe(66);
   });
 
   it("lists characters that still need usable images", () => {
@@ -263,7 +266,7 @@ describe("character image coverage", () => {
   it("formats a readable coverage report", () => {
     const report = formatCharacterImageCoverageReport(manifest);
 
-    expect(report).toContain("Canonical: 1/98 available");
+    expect(report).toContain("Canonical: 1/126 available");
     expect(report).toContain("Marvel: 1/12 canonical available");
     expect(report).toContain("DC Universe: 0/12 canonical available");
   });

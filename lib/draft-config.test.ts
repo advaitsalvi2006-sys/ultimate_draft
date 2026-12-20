@@ -71,8 +71,9 @@ describe("draft scope plumbing", () => {
         .franchiseId,
     ).toBeDefined();
     expect(
-      validateDraftSetup(createSetup({ franchiseId: "attack-on-titan" }))
-        .franchiseId,
+      validateDraftSetup(
+        createSetup({ universe: "cartoons", franchiseId: "ben-10" }),
+      ).franchiseId,
     ).toBeDefined();
   });
 
@@ -102,11 +103,7 @@ describe("draft scope plumbing", () => {
       ).franchiseId,
     ).toBe("naruto");
 
-    for (const franchiseId of [
-      "not-a-franchise",
-      "dc-universe",
-      "attack-on-titan",
-    ]) {
+    for (const franchiseId of ["not-a-franchise", "dc-universe"]) {
       const setup = sanitizeSetup(
         { ...createLegacyStoredSetup(), franchiseId },
         fallback,
@@ -117,6 +114,21 @@ describe("draft scope plumbing", () => {
       expect(setup.franchiseId).toBeUndefined();
       expect("franchiseId" in setup).toBe(false);
     }
+
+    const cartoonFallback = createDraftSetup("cartoons", "local");
+    const unpopulatedCartoon = sanitizeSetup(
+      {
+        ...createLegacyStoredSetup(),
+        universe: "cartoons",
+        franchiseId: "ben-10",
+      },
+      cartoonFallback,
+      false,
+      false,
+    );
+
+    expect(unpopulatedCartoon.franchiseId).toBeUndefined();
+    expect("franchiseId" in unpopulatedCartoon).toBe(false);
   });
 
   it("drops a stored franchiseId when the universe is overridden", () => {
@@ -217,7 +229,6 @@ describe("draft setup URL hydration", () => {
     for (const franchiseId of [
       "not-a-franchise",
       "__proto__",
-      "attack-on-titan",
       "dc-universe",
     ]) {
       const setup = resolveDraftSetupState(null, {
@@ -229,6 +240,15 @@ describe("draft setup URL hydration", () => {
       expect(setup.franchiseId).toBeUndefined();
       expect("franchiseId" in setup).toBe(false);
     }
+
+    const ben10 = resolveDraftSetupState(null, {
+      universe: "cartoons",
+      franchiseId: "ben-10",
+    });
+
+    expect(ben10.universe).toBe("cartoons");
+    expect(ben10.franchiseId).toBeUndefined();
+    expect("franchiseId" in ben10).toBe(false);
   });
 
   it("preserves existing no-query behavior", () => {
